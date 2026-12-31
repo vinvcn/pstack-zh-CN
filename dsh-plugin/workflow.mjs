@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { lstatSync } from 'node:fs'
+import { lstatSync, readdirSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 const routes = new Set(['feature', 'refactoring', 'bug-fix'])
@@ -15,8 +15,8 @@ export function workflowNote(dir) {
 3. 只读任务选 investigation，把「${checkpoint}」原样写入待办。接手项目或问及动机时读 why，查历史并区分证据和推断。仅在代码审查时读 no-comments，单独派 comment-sicko 只读检查，禁止改动。核对结果，读 unslop 再交付。
 4. 每次派发用 subagent 开全新上下文。prompt 第一行原样写
 ${firstLine(dir)}
-第二行提供角色绝对路径 ${join(dir, '../../agents/poteto-agent.md')}（注释检查换成 comment-sicko.md），普通子任务再附 ${join(dir, 'SKILL.md')}。要求依次用 read 读完这些文件。写清目标、范围、验证方式和用户限制，禁止二次派发。子会话只执行分工。
-5. 临时验证首选标准输入和内存，不用系统临时目录、项目外路径或重定向落盘。确需落盘，只允许主会话在确认不存在后使用本次专属目录 .scratch/poteto-${randomUUID()}。用 write 创建，清理时用 rm 删除具体文件并用 rmdir 删除本次空目录。只清理自己新建的文件和空目录。交付前复查目录不存在并检查 git status，禁止整体删除 .scratch。清理受阻时报告具体残留。
+第二行提供角色绝对路径 ${join(dir, '../../agents/poteto-agent.md')}（注释检查换成 comment-sicko.md），普通子任务再附 ${join(dir, 'SKILL.md')}。要求依次用 read 读完这些文件。写清目标、范围、验证方式和用户限制，禁止二次派发。每次只委派一个小目标，代码、测试和文档可分步完成。若达到输出上限，先核对工作树，再缩小范围重新派发。
+5. 临时验证首选标准输入和内存，不用系统临时目录、项目外路径或重定向落盘。确需落盘，只允许主会话在确认不存在后使用本次专属目录 .scratch/poteto-${randomUUID()}。用 write 创建，清理时用 rm 删除具体文件并用 rmdir 删除本次空目录。只清理自己新建的文件和空目录。不要让子会话创建临时文件。交付前复查专属目录已不存在。仅当 .scratch 是本次新建且已经为空时，用 rmdir .scratch 清理。保留原有父目录，禁止递归删除，最后检查 git status。清理受阻时报告具体残留。
 `
 }
 
@@ -92,7 +92,7 @@ function planIssue(state) {
   if (state.book === 'investigation' && !state.checkpoint) return '只读调查待办中须包含 ' + checkpoint
 }
 
-function toolIssue(state, dir, name, args) {
+function toolIssue(state, dir, name, args, cwd) {
   if (name === 'subagent') {
     if (state.required) return '子任务不可再次派发，请向主会话汇报。'
     const issue = planIssue(state)
@@ -111,7 +111,7 @@ function toolIssue(state, dir, name, args) {
     if (name === 'read' && args.file_path && state.required.has(resolve(args.file_path))) return
     if (!['send_message', 'todo_write'].includes(name)) return missingReads(state)
   }
-  if (name === 'bash' && unsafeShell(args.command ?? '', state.scratch)) {
+  if (name === 'bash' && unsafeShell(args.command ?? '', state, cwd)) {
     return '临时验证请用标准输入或内存。仅可用文件工具在本次专属目录创建临时文件，禁止批量清理。'
   }
 }
@@ -121,7 +121,8 @@ function missingReads(state) {
 }
 
 // 识别常见误写，不解释任意 shell 代码。命令权限和隔离仍由 dsh 负责。
-function unsafeShell(command, scratch) {
+function unsafeShell(command, state, cwd) {
+  const { scratch } = state
   if (/\bmktemp\b/.test(command)) return true
   // 保留文件描述符、进程替换和标准流。忽略 JS 箭头及比较运算符。
   for (const [, dest] of command.matchAll(/(?<![=>])>>?\s*([^\s;|&()<>]+)/g)) {
@@ -129,12 +130,16 @@ function unsafeShell(command, scratch) {
     if (/^(?:["']?(?:[./~$]|[\w-]+\.[\w-]))/.test(dest)) return true
   }
   for (const [, op, args] of command.matchAll(/\b(mkdir|touch|tee|cp|mv|rm|rmdir)\s+([^\n;&|]+)/g)) {
-    for (const token of args.split(/\s+/)) {
-      const path = token.replace(/^["']|["']$/g, '').replace(/^\.\//, '')
-      if (/^(?:\/(?:var\/)?tmp\/|\.\.\/|~\/|\$\{?TMPDIR)/.test(path)) return true
+    for (const [token] of args.matchAll(/'[^']*'|"[^"]*"|\S+/g)) {
+      const raw = token.replace(/^["']|["']$/g, '').replace(/\/+$/, '')
+      if (/^(?:~\/|\$\{?TMPDIR)/.test(raw) || raw.split('/').includes('..')) return true
+      // 工作区本身也可能位于 /tmp 内。绝对路径与相对路径使用同一边界。
+      const path = isAbsolute(raw) ? cwd && inside(cwd, raw) : raw.replace(/^\.\//, '')
+      if (!path) return true
       if (path !== '.scratch' && !path.startsWith('.scratch/')) continue
       if (!scratch || /(?:^|\/)\.\.(?:\/|$)|[*?]/.test(path)) return true
       if (op === 'rmdir' && path === scratch) continue
+      if (op === 'rmdir' && path === '.scratch' && canRemoveParent(state, cwd, true)) continue
       if (!path.startsWith(scratch + '/')) return true
     }
   }
@@ -155,11 +160,22 @@ function inside(cwd, path) {
   return rel.split(sep).join('/')
 }
 
+// 只允许 rmdir。合并清理命令执行前，目录内可能仍有本次专属子目录。
+function canRemoveParent(state, cwd, includeOwn = false) {
+  if (!state.newParent || !cwd || !state.scratch) return false
+  const parent = join(cwd, '.scratch')
+  if (!lstatSync(parent, { throwIfNoEntry: false })?.isDirectory()) return false
+  return readdirSync(parent).every(name => includeOwn && '.scratch/' + name === state.scratch)
+}
+
 function checkWrite(state, cwd, path) {
   const file = cwd && inside(cwd, path)
   if (!file) throw new Error('Poteto 仅允许写入当前工作区内的普通路径，禁止经符号链接写入。')
   if (file === '.scratch' || file.startsWith('.scratch/')) {
-    if (state.scratch && file.startsWith(state.scratch + '/')) return
+    if (state.scratch && file.startsWith(state.scratch + '/')) {
+      state.newParent ??= !lstatSync(join(cwd, '.scratch'), { throwIfNoEntry: false })
+      return
+    }
     throw new Error('禁止修改其他临时文件。请用内存验证或主会话本次专属目录。')
   }
   if (state.required) {
@@ -192,7 +208,7 @@ export function registerWorkflow(ctx, dir) {
     const state = current(exec.agent?.session)
     if (!state) return next()
     if (exec.toolStep?.declarations) state.noTodo = !exec.toolStep.declarations.some(tool => tool.name === 'todo_write')
-    const reason = toolIssue(state, dir, exec.name, exec.arguments)
+    const reason = toolIssue(state, dir, exec.name, exec.arguments, exec.agent.session.header.cwd)
     return reason ? { kind: 'deny', reason } : next()
   }, { prepend: true })
   for (const action of ['write', 'edit', 'delete']) {
@@ -215,6 +231,8 @@ export function registerWorkflow(ctx, dir) {
     if (!inside(cwd, path)) issue = '临时路径含符号链接，停止清理并报告，禁止跟随链接。'
     else if (lstatSync(path, { throwIfNoEntry: false })) {
       issue = '检查 ' + state.scratch + ' 的残留，仅清理本次生成的文件并验证。无法安全清理时报告残留。'
+    } else if (canRemoveParent(state, cwd)) {
+      issue = '本次新建的 .scratch 父目录仍为空。请用 rmdir .scratch 清理后复查。'
     } else if (state.book) issue = planIssue(state)
     if (!issue || state.reminded) return
     state.reminded = true

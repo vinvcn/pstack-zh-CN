@@ -164,3 +164,38 @@ test('功能实现派发前核对架构说明和吞吐量待办', async t => {
   f.plan('必须先完成的步骤', '独立工作流', '共享可变状态', '最小安全拆分')
   assert.equal(await launch(), 'allowed')
 })
+
+test('只允许清理本次新建的空父目录，不影响原有目录', async t => {
+  for (const existed of [true, false]) {
+    const f = await fixture(t)
+    const parent = join(f.cwd, '.scratch')
+    if (existed) mkdirSync(parent)
+    f.activate()
+    f.read('playbooks/refactoring.md')
+    f.plan()
+    const scratch = f.skill.content.match(/\.scratch\/poteto-[a-f0-9-]+/)[0]
+    assert.equal(await f.intent(scratch + '/check.js'), 'allowed')
+    if (!existed) mkdirSync(parent)
+    const cleanup = () => f.pre('bash', { command: 'rmdir .scratch' })
+    if (existed) assert.equal((await cleanup()).kind, 'deny')
+    else assert.equal(await cleanup(), 'allowed')
+    assert.equal((await f.pre('bash', { command: 'rm -rf .scratch' })).kind, 'deny')
+    await f.stop()
+    assert.equal(f.steered.length, existed ? 0 : 1)
+    writeFileSync(join(parent, 'KEEP'), 'preserve')
+    assert.equal((await cleanup()).kind, 'deny')
+  }
+})
+
+test('项目位于系统临时目录时，专属文件和空目录也可用绝对路径清理', async t => {
+  const f = await fixture(t)
+  f.activate()
+  const path = f.skill.content.match(/\.scratch\/poteto-[a-f0-9-]+/)[0]
+  const dir = join(f.cwd, path)
+  assert.equal(await f.intent(path + '/check.js'), 'allowed')
+  mkdirSync(dir, { recursive: true })
+  const command = "rm -- '" + dir + "/check.js' && rmdir -- '" + dir + "/' && rmdir '" + join(f.cwd, '.scratch') + "'"
+  assert.equal(await f.pre('bash', { command }), 'allowed')
+  assert.equal((await f.pre('bash', { command: 'rm ' + join(f.cwd, '.scratch/other') })).kind, 'deny')
+  assert.equal((await f.pre('bash', { command: 'rm ' + join(f.base, 'other') })).kind, 'deny')
+})
