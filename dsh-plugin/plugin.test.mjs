@@ -27,7 +27,8 @@ test('Cordis 挂载的命令、描述和权限与主技能一一对应', async (
     assert.equal(row.invocation.userInvocable, true)
     assert.equal(row.invocation.modelInvocable, original['disable-model-invocation'] !== true)
     assert.equal(row.name, header(await readFile(row.path, 'utf8')).name)
-    assert.equal(row.description, commandMapper(dirs)(original.description))
+    assert.equal(row.description, header(await readFile(row.path, 'utf8')).description)
+    if (dirs[i] !== 'setup-pstack') assert.equal(row.description, commandMapper(dirs)(original.description))
     const skill = await provider.get(row)
     assert.equal(skill.name, row.name)
     assert.equal(skill.resourceBase.path, row.locator)
@@ -82,5 +83,27 @@ test('打包后的文档与技能能找到各自的相对链接目标', async ()
       if (/^(?:https?:|#)/.test(href)) continue
       await access(join(root, dirname(file), href.split('#')[0]))
     }
+  }
+})
+
+test('dsh 设置、角色和指南不把其他客户端的配置行为当作本包能力', async () => {
+  const p = createProvider()
+  for (const slug of ['setup-pstack','poteto-mode','poteto-help']) {
+    const skill = await p.get({ name: 'zh-pstack-' + slug })
+    assert.doesNotMatch(skill.content, /~\/[.]cursor|外部操作.*无须询问|为每个角色选择模型并设置推理预算/)
+  }
+  assert.match((await p.get({ name: 'zh-pstack-setup-pstack' })).description, /dsh/)
+  assert.match(await read('dist/docs/harness/dsh.md'), /指南中的 `\/setup-pstack` 是 Cursor 命令/)
+  assert.doesNotMatch(await read('dist/docs/guide/01-setup.md'), /zh-pstack-setup-pstack/)
+  assert.doesNotMatch(await read('dist/agents/poteto-agent.md'), /~\/[.]cursor|claude-opus/)
+  assert.match(await read('dist/skills/poteto-mode/worker.md'), /只读/)
+})
+
+test('交付、测试及讲解入口保留授权阶段和数值边界的核对要求', async () => {
+  for (const skill of ['poteto-mode','tdd','teach','how','why']) {
+    const guide = await read('dist/skills/' + skill + '/SKILL.md')
+    assert.match(guide, /最小计量单位/)
+    assert.match(guide, /确认前/)
+    assert.match(guide, /未运行/)
   }
 })

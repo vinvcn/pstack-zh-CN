@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test, after } from 'node:test'
 import { execFileSync } from 'node:child_process'
-import { accessSync, constants, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { accessSync, constants, cpSync, existsSync, mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { build, commandMapper } from './build.mjs'
 
 const temp = mkdtempSync(join(tmpdir(), 'pstack-test-'))
@@ -23,6 +23,7 @@ test('本地市场和独立插件指向同一发行版本，不接受已有的�
   assert.equal(catalog.plugins[0].name, pkg.name)
   assert.equal(resolve(market, catalog.plugins[0].source.path), dir)
   assert.throws(() => build(market), /EEXIST/)
+  assert.equal(JSON.parse(read('plugin.json')).name, pkg.name)
 })
 
 test('60 个显式技能保留目录名，由 Codex 添加一层命名空间', () => {
@@ -117,4 +118,45 @@ test('委派前读到的工作说明和角色不回退到其他客户端，也�
   assert.match(agent, /poteto-mode\/SKILL.md/)
   assert.match(agent, /原则索引/)
   assert.match(agent, /缺少.*停止/)
+})
+
+test('保留触发条件和宿主边界，原版指南不误标插件命令', () => {
+  assert.match(raw('poteto-mode'), /必须遵守的规则/)
+  assert.match(raw('poteto-mode'), /benchmark-checklist/)
+  assert.doesNotMatch(read('docs/guide/01-setup.md'), /pstack-zh:setup-pstack/)
+  for (const skill of ['poteto-mode','tdd','teach','how','why']) {
+    assert.match(raw(skill), /最小计量单位/)
+    assert.match(raw(skill), /确认前/)
+    assert.match(raw(skill), /未运行/)
+  }
+})
+
+test('缺入口时不留下半成品，补回 CRLF 文件后可在原路径重试', () => {
+  const source = join(temp, 'source')
+  const out = join(temp, 'retry')
+  for (const path of ['codex-plugin', 'plugin-shared', 'skills', 'docs', 'agents', 'LICENSE', 'plugin.json']) {
+    cpSync(join(import.meta.dirname, '..', path), join(source, path), {
+      recursive: true,
+      filter: file => !['node_modules', 'dist', 'dist-next'].includes(basename(file)),
+    })
+  }
+  const run = () => execFileSync(process.execPath, [join(source, 'codex-plugin/build.mjs'), out], { stdio: 'pipe' })
+  const skill = name => join(source, 'skills', name, 'SKILL.md')
+  const crlf = name => readFileSync(skill(name), 'utf8').replace(/\r?\n/g, '\r\n')
+  const tdd = crlf('tdd')
+  rmSync(skill('tdd'))
+  assert.throws(run, /ENOENT/)
+  assert.equal(existsSync(out), false)
+  writeFileSync(skill('tdd'), tdd)
+  writeFileSync(skill('poteto-mode'), crlf('poteto-mode'))
+  const book = join(source, 'skills/poteto-mode/playbooks/bug-fix.md')
+  const original = readFileSync(book)
+  rmSync(book)
+  assert.throws(run, /22 份操作手册/)
+  assert.equal(existsSync(out), false)
+  writeFileSync(book, original)
+  run()
+  const installed = join(out, 'plugins/pstack-zh/skills')
+  assert.equal(readdirSync(installed).filter(name => existsSync(join(installed, name, 'SKILL.md'))).length, 60)
+  assert.match(readFileSync(join(installed, 'poteto-mode/SKILL.md'), 'utf8'), /benchmark-checklist/)
 })

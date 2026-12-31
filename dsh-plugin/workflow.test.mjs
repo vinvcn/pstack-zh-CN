@@ -56,7 +56,7 @@ test('拒绝项目外写入、编辑、删除、符号链接跳转及常见临�
       await assert.rejects(async () => f.intent(path, action), /工作区/)
     }
   }
-  for (const command of ['mktemp -d', 'cat file 2>/tmp/dsh_err', 'mkdir -p ../scratch', 'echo hi > "/tmp/out"']) {
+  for (const command of ['mktemp -d', 'cat file 2>/tmp/dsh_err', 'mkdir -p ../scratch', 'touch $TMPDIR/a', 'echo hi > "/tmp/out"']) {
     assert.equal((await f.pre('bash', { command })).kind, 'deny', command)
   }
   for (const command of ['node --test 2>&1', 'git status 2>/dev/null', 'cat /tmp/sample', 'node -e "console.log(x => x)"']) {
@@ -128,7 +128,7 @@ test('只读调查须先记录检查点，禁止修改文件，其他操作手�
   f.activate()
   f.read('playbooks/investigation.md')
   f.plan()
-  const launch = () => f.pre('subagent', { prompt: f.prompt })
+  const launch = () => f.pre('subagent', { prompt: f.prompt + '\n只读任务' })
   assert.match((await launch()).reason, /throughput checkpoint/)
   f.plan('throughput checkpoint: n/a, read-only investigation')
   assert.equal(await launch(), 'allowed')
@@ -161,7 +161,7 @@ test('功能实现派发前核对架构说明和吞吐量待办', async t => {
   assert.match((await launch()).reason, /architect/)
   f.read('../architect/SKILL.md')
   assert.match((await launch()).reason, /四项/)
-  f.plan('必须先完成的步骤', '独立工作流', '共享可变状态', '最小安全拆分')
+  f.plan('必须先完成的步骤 核对合同', '独立工作流 测试和文档', '共享可变状态 无', '最小安全拆分 按文件分工')
   assert.equal(await launch(), 'allowed')
 })
 
@@ -198,4 +198,128 @@ test('项目位于系统临时目录时，专属文件和空目录也可用绝�
   assert.equal(await f.pre('bash', { command }), 'allowed')
   assert.equal((await f.pre('bash', { command: 'rm ' + join(f.cwd, '.scratch/other') })).kind, 'deny')
   assert.equal((await f.pre('bash', { command: 'rm ' + join(f.base, 'other') })).kind, 'deny')
+})
+
+test('用户要求等待确认时，不能提前派发、运行测试或写入临时目录，只有用户能继续', async t => {
+  const f = await fixture(t)
+  f.message('user', '/zh-pstack-poteto-mode 先列疑问，等我确认再改。不要先写测试。')
+  f.activate()
+  f.read('playbooks/feature.md')
+  f.read('../architect/SKILL.md')
+  f.plan('必须先完成的步骤 核对合同', '独立工作流 测试和文档', '共享可变状态 无', '最小安全拆分 按文件分工')
+  const launch = () => f.pre('subagent', { prompt: f.prompt })
+  const scratch = f.skill.content.match(/\.scratch\/poteto-[a-f0-9-]{36}/)[0]
+  assert.match((await launch()).reason, /确认/)
+  await assert.rejects(async () => f.intent(scratch + '/test.js'), /确认/)
+  assert.equal((await f.pre('bash', { command: 'node --test' })).kind, 'deny')
+  assert.equal(await f.pre('read', { file_path: 'src/app.js' }), 'allowed')
+  for (const [kind, text] of [['agent-message', '确认执行'], ['pstack-recovery', '可以继续'], ['user','能解释一下吗？'], ['user', '现在可以实现吗？'],
+    ['user', '例如，确认执行。这只是一个示例。'], ['user', '用户回复示例\n现在可以实现。']]) {
+    f.message(kind, text)
+    assert.equal((await launch()).kind, 'deny')
+  }
+  f.message('user', '确定采用这套规则，现在可以实现。')
+  assert.equal(await launch(), 'allowed')
+})
+
+test('待确认规则不影响普通聊天、Matt、测试失败确认或直接授权的任务', async t => {
+  const f = await fixture(t)
+  const bash = () => f.pre('bash', { command: 'node --test' })
+  f.message('user', '等我确认再改')
+  assert.equal(await bash(), 'allowed')
+  f.message('skill-invocation', '', 'zh-tdd')
+  assert.equal(await bash(), 'allowed')
+  f.message('user', '先确认测试失败再改生产代码')
+  f.activate()
+  assert.equal(await bash(), 'allowed')
+  f.message('user', '在我答复之前不要改文件')
+  assert.equal((await bash()).kind, 'deny')
+  f.message('skill-invocation', '', 'zh-teach')
+  assert.equal(await bash(), 'allowed')
+})
+
+test('只读调查禁止写入专属目录，普通和注释子任务都要保留只读范围', async t => {
+  const f = await fixture(t)
+  f.activate()
+  f.read('playbooks/investigation.md')
+  f.plan('throughput checkpoint: n/a, read-only investigation')
+  const scratch = f.skill.content.match(/\.scratch\/poteto-[a-f0-9-]{36}/)[0]
+  await assert.rejects(async () => f.intent(scratch + '/check'), /只读/)
+  assert.match((await f.pre('subagent', { prompt: f.prompt })).reason, /只读/)
+  for (const comments of [false, true]) {
+    const worker = await fixture(t, 1)
+    const prompt = (comments ? f.prompt.replace(/poteto-agent\.md.*/, 'comment-sicko.md') : f.prompt) + '\n只读任务'
+    assert.equal(await f.pre('subagent', { prompt }), 'allowed')
+    worker.message('agent-message', prompt)
+    worker.read('worker.md')
+    worker.read(comments ? '../../agents/comment-sicko.md' : '../../agents/poteto-agent.md')
+    if (!comments) worker.read('SKILL.md')
+    for (const action of ['write','edit','delete']) await assert.rejects(async () => worker.intent('app.js', action), /只读/)
+  }
+})
+
+test('功能待办核对四个不同的检查点，四条普通任务或混在一项里均无效', async t => {
+  const f = await fixture(t)
+  f.activate()
+  f.read('playbooks/feature.md')
+  f.read('../architect/SKILL.md')
+  const launch = () => f.pre('subagent', { prompt: f.prompt })
+  f.plan('必须先完成的步骤', '独立工作流', '共享可变状态', '最小安全拆分')
+  assert.match((await launch()).reason, /四项/)
+  f.plan('需求','分析','实现','测试')
+  assert.match((await launch()).reason, /四项/)
+  f.plan('必须先完成的步骤 独立工作流 共享可变状态 最小安全拆分', '分析','实现','测试')
+  assert.match((await launch()).reason, /四项/)
+  f.plan('1. 必须先完成的步骤 核对合同','2. 独立工作流 测试和文档','3. 共享可变状态 无','4. 最小安全拆分 按文件分工')
+  assert.equal(await launch(), 'allowed')
+})
+
+test('设置检查只读且不影响之后调用的独立技能', async t => {
+  const f = await fixture(t)
+  f.message('skill-invocation', '', 'zh-pstack-setup-pstack')
+  assert.equal(await f.pre('read', { file_path: 'README.md' }), 'allowed')
+  assert.equal((await f.pre('bash', { command: 'node --test' })).kind, 'deny')
+  await assert.rejects(async () => f.intent('settings.json'), /设置检查/)
+  f.message('skill-invocation', '', 'zh-pstack-tdd')
+  assert.equal(await f.intent('sample.test.js'), 'allowed')
+})
+
+test('咨询阶段的先别改文件不阻止另行调用，已有的任务暂停也不能被咨询解除', async t => {
+  const f = await fixture(t)
+  const invoke = (name, text) => {
+    f.message('user', '/' + name + ' ' + text)
+    f.message('skill-invocation', '', name)
+  }
+  const bash = () => f.pre('bash', { command: 'node --test' })
+  invoke('zh-pstack-poteto-help', '该用哪个技能？先别改文件。')
+  assert.match((await bash()).reason, /帮助/)
+  invoke('zh-pstack-tdd', '先运行回归测试并确认失败，再做最小修复。')
+  assert.equal(await bash(), 'allowed')
+  invoke('zh-pstack-tdd', '等我确认再改。')
+  invoke('zh-pstack-poteto-help', '告诉我怎样执行。')
+  invoke('zh-pstack-tdd', '请继续解释步骤。')
+  assert.match((await bash()).reason, /确认/)
+  f.message('user', '确认执行。先别改生产代码，只写失败测试并运行。')
+  assert.equal(await f.intent('sample.test.js'), 'allowed')
+  assert.equal(await bash(), 'allowed')
+})
+
+test('限定先写测试、暂不改生产代码的请求仍可运行测试', async t => {
+  const f = await fixture(t)
+  f.message('user', '/zh-pstack-tdd 先别改生产代码，请只写失败测试并运行。')
+  f.message('skill-invocation', '', 'zh-pstack-tdd')
+  assert.equal(await f.intent('sample.test.js'), 'allowed')
+  assert.equal(await f.pre('bash', { command: 'node --test' }), 'allowed')
+})
+
+test('直接调用独立技能后用户可追加暂停，举例或追问不代表批准', async t => {
+  const f = await fixture(t)
+  f.message('user', '/zh-pstack-tdd 修好这个问题')
+  f.message('skill-invocation', '', 'zh-pstack-tdd')
+  f.message('user', '请暂停，等我确认再改。')
+  f.message('user', '这是回复示例，确认执行。请继续解释步骤。')
+  assert.match((await f.pre('bash', { command: 'node --test' })).reason, /确认/)
+  assert.throws(() => f.intent('src/app.js', 'edit'), /确认/)
+  f.message('user', '确认执行。')
+  assert.equal(await f.intent('src/app.js', 'edit'), 'allowed')
 })
