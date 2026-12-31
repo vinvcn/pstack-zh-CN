@@ -91,6 +91,8 @@ test('资源索引覆盖实际技能、手册和角色，错误路径给出唯�
   for (const [wrong, correct] of [
     ['playbooks/why.md','../why/SKILL.md'], ['playbooks/unslop.md','../unslop/SKILL.md'],
     ['playbooks/code-review.md','playbooks/investigation.md'],
+    ['../../playbooks/investigation.md','playbooks/investigation.md'],
+    ['../../principles/laziness-protocol.md','../principle-laziness-protocol/SKILL.md'],
     ['principles/laziness-protocol.md','../principle-laziness-protocol/SKILL.md'],
     ['../zh-pstack-tdd/SKILL.md','../tdd/SKILL.md'], ['../agents/poteto-agent.md','../../agents/poteto-agent.md'],
   ]) {
@@ -120,6 +122,16 @@ test('普通聊天和其他技能不接管 Poteto 工作流，取消后不向会
   s.invoke('zh-pstack-why')
   assert.equal(await s.pre('subagent'), 'allow')
   assert.equal(await s.pre('read', join(dir, 'playbooks/investigation.md')), 'allow')
+})
+
+test('子会话误从安装包根目录找手册时，先给出纠正路径，再要求完成角色读取', async () => {
+  const s = session(1)
+  s.message('agent-message', 'Read ' + dir + '/worker.md before anything else.\n只读调查')
+  const book = join(dir, 'playbooks/investigation.md')
+  const issue = await s.pre('read', join(dir, '../../playbooks/investigation.md'))
+  assert.equal(issue.kind, 'deny')
+  assert.ok(issue.reason.includes(book))
+  assert.match((await s.pre('read', book)).reason, /worker\.md/)
 })
 
 test('资源提示不拦截真实存在的说明，手册索引与文件一致', async () => {

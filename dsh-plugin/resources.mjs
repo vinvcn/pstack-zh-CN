@@ -26,8 +26,9 @@ export function resourceHint(dir, file) {
   if (!file || !isAbsolute(file)) return
   const base = join(dir, '../..')
   const path = relative(base, file).split(sep).join('/')
-  if (!path.startsWith('skills/')) return
-  const match = /^(?:skills\/(?:poteto-mode\/)?)(?:(playbooks|principles|agents|skills)\/)?(?:zh-pstack-)?([a-z0-9-]+)(?:\.md|\/SKILL\.md)$/.exec(path)
+  if (!/^(skills|playbooks|principles)\//.test(path)) return
+  const local = path.replace(/^skills\/(?:poteto-mode\/)?/, '')
+  const match = /^(?:(playbooks|principles|agents|skills)\/)?(?:zh-pstack-)?([a-z0-9-]+)(?:\.md|\/SKILL\.md)$/.exec(local)
   if (!match) return
   const [, group, name] = match
   const principle = 'principle-' + name
