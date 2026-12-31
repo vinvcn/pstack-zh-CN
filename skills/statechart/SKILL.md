@@ -32,7 +32,7 @@ disable-model-invocation: true
 
 - `THEOREM` 接受完整的声明名或 `FILE.lean` 中唯一的点分隔后缀。传入 unsafe 声明或非定理定义时，退出码为 2。
 - 将 `--out` 指向仓库外的临时目录，避免在工作区生成图表。省略 `--out` 时，输出写入 `<short-theorem>-proof`，该目录与 `FILE.lean` 位于同一目录。
-- `--view FILE` 将用平实语言编写的视图模块应用于 `lemmas.mmd` 和 `proof.mmd`。
+- `--view FILE` 将用平实的语言编写的视图模块应用于 `lemmas.mmd` 和 `proof.mmd`。
 - `--tactics` 在 `proof.mmd` 的方框内显示原始 Lean 策略行。
 - `--config` 仅适用于 TLA+ 规约，传入 `.lean` 文件时退出码为 2。
 - 查找工具链时，先检查 `LEAN_SYSROOT`，再从包根目录查找 `lean` 和 `lake` 是否位于 `PATH`，最后检查 `mise` 通过 `http:lean` 安装并固定在 `v4.34.1` 的版本。解析出的每个二进制文件都必须报告 `v4.34.1`。固定或实际使用其他版本都会以退出码 2 结束。
@@ -100,10 +100,10 @@ disable-model-invocation: true
 用平实的语言在 `--view FILE` 模块中写入标题、待证命题摘要、组名和分支说明。
 
 - `title` 的值是字符串或 `{ lemmas?: string, proof?: string }`。
-- `lemma(info)` 返回用平实语言写成的字符串、`{ label, group?, hide? }`、`null`（隐藏没有问题的辅助引理）或 `undefined`。
-- `group(info)` 返回用平实语言写成的子图标题以替换原始模块名，也可返回 `null` 或 `undefined`。
-- `branch(info)` 为证明树节点返回用平实语言写成的字符串或 `{ label, detail? }`。`info` 包含稳定的 `id` 值（如 `"root"` 和 `"root.0"`），以及 `goal`、`newHyps`、`tactics`、`lemmas`、`status`、`caseTag`、`rawCaseTag`、`depth`、`isRoot`、`isLeaf` 和 `times`。当 `times > 1` 且被折叠的分支具有不同目标时，`info.goal` 为 `""`，`info.newHyps` 为空。
-- `caseLabel(tag, info)` 为拆分出的分支返回用平实语言写成的边标签，也可返回 `undefined`。
+- `lemma(info)` 返回用平实的语言写成的字符串、`{ label, group?, hide? }`、`null`（隐藏没有问题的辅助引理）或 `undefined`。
+- `group(info)` 返回用平实的语言写成的子图标题以替换原始模块名，也可返回 `null` 或 `undefined`。
+- `branch(info)` 为证明树节点返回用平实的语言写成的字符串或 `{ label, detail? }`。`info` 包含稳定的 `id` 值（如 `"root"` 和 `"root.0"`），以及 `goal`、`newHyps`、`tactics`、`lemmas`、`status`、`caseTag`、`rawCaseTag`、`depth`、`isRoot`、`isLeaf` 和 `times`。当 `times > 1` 且被折叠的分支具有不同目标时，`info.goal` 为 `""`，`info.newHyps` 为空。
+- `caseLabel(tag, info)` 为拆分出的分支返回用平实的语言写成的边标签，也可返回 `undefined`。
 
 编译器强制执行三条可靠性规则。
 
@@ -118,13 +118,13 @@ disable-model-invocation: true
 - 退出码 `2` 表示参数无效、`--view` 导出有误或违反可靠性规则、固定的 Lean 版本不受支持、文件带有 `module` 头、定理缺失或有歧义，或 `checkAxioms` 或 `checkTree` 的不变量检查失败。
 - 退出码 `130` 或 `143` 表示 `SIGINT` 或 `SIGTERM` 中止了运行，工作进程组已终止，没有写入任何内容。
 
-提取策略会对包内代码进行精化，因此 Lean 图表用于解释证明，不能代替独立构建或专门的公理验证流程。
+提取证明策略时会对包内代码进行精化，因此 Lean 图表用于解释证明，不能代替独立构建或专门的公理验证流程。
 
 ## 展示图表
 
 TLA+ 展示 `chart.mmd`。Lean 4 先展示 `lemmas.mmd`，如需深入查看可再展示 `proof.mmd`。统一使用 `mermaid` 代码块。
 
-TLA+ 绘图上限为 TLC 按原配置统计的 500 个状态。超过 500 个状态时，命令只绘制缺陷路径。如果没有违反任何规则，就不写入 `chart.mmd`。命令仍会检查每条规则，`report.md` 会给出状态数和每条缺陷路径。要绘制完整图表，请缩小模型。
+TLA+ 绘图上限为 TLC 按原配置统计的 500 个状态。一旦超过 500 个状态，命令只绘制缺陷路径，若没有规则被违反，就不写入 `chart.mmd`。命令仍会检查每条规则，`report.md` 会给出状态数和每条缺陷路径。要绘制完整图表，请缩小模型。
 
 操作者要求图片，或图表太大、难以阅读文本时，按 `references/render.md` 的说明使用 Pele 渲染图表。除非操作者要求，否则不要使用其他渲染器。
 
@@ -133,6 +133,6 @@ TLA+ 绘图上限为 TLC 按原配置统计的 500 个状态。超过 500 个状
 向操作者交付每张图表、对应的 Mermaid 文本，以及将文件重新生成到全新 `--out` 目录的命令。
 
 - 对于 TLA+，每个缺陷另写一行，列出规则、操作者对此规则的原话和 `report.md` 中带编号的路径。说明模型省略了什么，以及 `--view` 隐藏了哪些步骤。
-- 对于 Lean 4，先展示用平实语言编写的引理图 `lemmas.mmd`，再附上供深入查看的 `proof.mmd`。列出通往未证明部分的每条路径和 `report.md` 中的退出结论，并注明 `--view` 隐藏的辅助引理。
+- 对于 Lean 4，先展示用平实的语言编写的引理图 `lemmas.mmd`，再附上供深入查看的 `proof.mmd`。列出通往未证明部分的每条路径和 `report.md` 中的退出结论，并注明 `--view` 隐藏的辅助引理。
 
-若 TLA+ 模型描述的是代码，用测试或实际复现的方式在真实代码中逐一重放每条缺陷路径，每个动作对应一步。如果缺陷没有出现，在证明模型无误之前，先按模型有错来处理。
+若 TLA+ 模型描述的是代码，用测试或实际复现的方式在真实代码中逐一重放每条缺陷路径，每个动作对应一步。如果没有复现缺陷，先假定模型有误，直到有证据推翻这一判断。

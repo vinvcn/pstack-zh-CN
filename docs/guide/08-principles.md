@@ -41,10 +41,10 @@ separate before serializing shared state. give each attempt its own worktree, no
 - [充分探索设计空间（Exhaust the Design Space）](../../skills/principle-exhaust-the-design-space/SKILL.md)。没有先例可循时，做两三个可以相互比较的原型。
 - [构建可复用的工具（Build the Lever）](../../skills/principle-build-the-lever/SKILL.md)。编写脚本来执行或验证工作，让评审者能重新运行。如果智能体反复手动做同一件事，就让它写出自己需要的工具或技能。凡是脚本能每次按同样方式执行的步骤，就用脚本，把需要判断的事留给智能体。
 
-架构原则决定状态、验证和兼容逻辑应当放在哪里。
+架构原则决定状态、数据校验和兼容逻辑应当放在哪里。
 
 - [为领域建模（Model the Domain）](../../skills/principle-model-the-domain/SKILL.md)。把反复出现的规则编码到同一个结构中，避免把条件判断散布在各处。
-- [严守系统边界（Boundary Discipline）](../../skills/principle-boundary-discipline/SKILL.md)。在边界处做验证，在系统内部信任类型。
+- [严守系统边界（Boundary Discipline）](../../skills/principle-boundary-discipline/SKILL.md)。在边界处校验数据，在系统内部信任类型。
 - [严守类型系统约束（Type System Discipline）](../../skills/principle-type-system-discipline/SKILL.md)。让非法状态无法表示。
 - [确保操作幂等（Make Operations Idempotent）](../../skills/principle-make-operations-idempotent/SKILL.md)。无论重试多少次，最终都到达相同的状态。
 - [迁移调用方后删除旧 API（Migrate Callers Then Delete Legacy APIs）](../../skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md)。在同一轮变更中完成迁移和删除。

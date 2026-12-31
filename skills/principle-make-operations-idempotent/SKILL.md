@@ -1,6 +1,6 @@
 ---
 name: principle-make-operations-idempotent
-description: "设计在崩溃、重启和重试中运行的命令、生命周期步骤或处理循环时应用。无论上次运行完成了多少，都要收敛到同一个最终状态。"
+description: "设计需要应对崩溃、重启和重试的命令、生命周期步骤或处理循环时应用。无论上次运行完成了多少，都要收敛到同一个最终状态。"
 disable-model-invocation: true
 ---
 

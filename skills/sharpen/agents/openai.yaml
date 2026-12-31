@@ -1,5 +1,5 @@
 interface:
   display_name: pstack · sharpen
-  short_description: 挖深任务要求，改写提示词
+  short_description: 保持任务范围不变，深化要求并改写提示词
 policy:
   allow_implicit_invocation: false

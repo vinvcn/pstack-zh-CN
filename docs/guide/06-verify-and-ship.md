@@ -14,7 +14,7 @@
 /poteto-mode add json output to this command. text output stays byte-identical, the json parses, both run against the sample project. show me the evidence.
 ```
 
-这样，智能体就有了三项可以执行的检查，无需揣摩怎样才算让你满意。回复里应该列出实际执行的完整命令和输出。如果某项检查无法运行，好的回复会明确说明「无法得出结论」。没有证据却语气笃定，值得警惕。
+这样，智能体就有了三项可以执行的检查，无需揣摩怎样才算让你满意。回复里应该列出实际执行的完整命令和输出。如果某项检查无法运行，好的回复会明确说明「inconclusive」（证据不足）。没有证据却语气笃定，值得警惕。
 
 根据变更类型选择检查方式。
 
@@ -40,7 +40,7 @@
 
 [`/benchmark-checklist`](../../skills/benchmark-checklist/SKILL.md) 会提出七个问题，每个问题都需要实际运行的证据。
 
-1. 什么因素限制了这个数值，为什么它没有达到现在的两倍？
+1. 瓶颈在哪里？为什么这个数值没有达到现在的两倍？
 2. 参与比较的各方是否都像生产环境那样做了调优？
 3. 结果有没有突破磁盘带宽或核心数之类的物理限制？
 4. 有没有出现错误或返回错误的输出？
@@ -48,7 +48,7 @@
 6. 从端到端的角度看，用户实际等待的那条路径上有明显差别吗？
 7. 实际工作确实发生在计时区间内吗？
 
-结论分为更快、更慢、测不出差异和无法得出结论四种，并附有运行次数、数值范围和限制因素。如果说不清限制因素，或有一方没做调优，就会判为无法得出结论。`/poteto-mode` 已经在「性能问题」和「爬山优化」两份操作手册中运行这张清单。如果测量是在这两份手册之外做的，或者别人的数字好得让你难以置信，就可以自己输入命令。这就是[「解释测量数字」原则](../../skills/principle-explain-the-number/SKILL.md)的实际用法。
+结论分为更快（faster）、更慢（slower）、未测出差异（no measurable difference）和证据不足（inconclusive）四种，并附有运行次数、数值范围和性能瓶颈。如果说不清瓶颈在哪里，或有一方没做调优，就会判为证据不足。`/poteto-mode` 已经在「性能问题」和「爬山优化」两份操作手册中运行这张清单。如果测量是在这两份手册之外做的，或者别人的数字好得让你难以置信，就可以自己输入命令。这就是[「解释测量数字」原则](../../skills/principle-explain-the-number/SKILL.md)的实际用法。
 
 <a id="create-a-project-verification-skill"></a>
 
@@ -64,7 +64,7 @@
 
 它会在 `.cursor/skills/verify-<app>/` 中写入面向智能体的操作说明，严格按 Launch（启动）、Doctor（诊断）、Drive（操作）、Evidence（证据）和 Cleanup（清理）分节。如果附带了脚本，还会用 Helpers 一节介绍脚本。它还会在 `features/` 下建立功能地图，列出应用能做什么，以及哪些结果能证明各项功能正常。技能附有一份[完整的功能地图示例](../../skills/create-verification-skill/references/feature-map-example/)，其中有一份 README 索引，每个功能各占一个文件，都使用规定的四个二级标题。交付前，生成器会从头到尾验证一次这个技能，依次启动应用、做诊断检查、操作一项功能、采集证据、清理环境，最后确认证据在清理后仍然存在。验证失败就不要使用生成的技能。
 
-从此以后，在这个仓库里，任何智能体都能执行「在应用中验证一下」这一步，无需再对话配置。如果希望以特定形式获得证据，就在提示词中明确说出来。
+从此以后，在这个仓库里，任何智能体都能执行「在应用中验证一下」这一步，无需再对话配置。如果希望以特定形式获得证据，就在提示词中点名验证技能，并说明想要什么证据。
 
 ```text
 /poteto-mode build the bulk-archive action. use /verify-<app> to verify your changes and show me a video and screenshots as proof.
@@ -107,7 +107,7 @@
 /create-formal-verification-skill
 ```
 
-[`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) 会从代码中挑选验证目标，寻找代码承诺保证的一项性质，一旦违背就会损害用户利益，而测试又很难触发违背它的情况。它优先选择最有价值的目标，即使这个目标并不容易验证。你也可以点名一个区域或一个缺陷，让它从那里入手。
+[`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) 会从代码应当保证的性质中挑选一项作为验证目标。这项性质一旦不成立，就会损害用户利益，而测试又很难覆盖出错的情况。它优先选择最有价值的目标，即使这个目标并不容易验证。你也可以点名一个区域或一个缺陷，让它从那里入手。
 
 ```text
 /create-formal-verification-skill the job lease and retry logic. a job must never run twice at once.
@@ -163,6 +163,6 @@ Babysit 到达可合并状态就会停止。即使所有检查都通过，它也
 /poteto-mode land the stack.
 ```
 
-[Shipping 操作手册](../../skills/poteto-mode/playbooks/shipping.md) 会先独立验证每个 PR，再启用任何合并操作。每个 PR 都由一个全新的智能体实际运行并证明行为符合预期，评判变更的智能体绝不能是编写这项变更的那个。接着，Shipping 只会从栈底开始，逐个合入连续通过验证的 PR，默认使用 GitHub，Origin CLI 可用时则使用 Origin，并报告第一个中断这条链的 PR。如果某个已验证的 PR 下面还有未经验证的 PR，就必须先等一等，因为合入它也会把下方未经验证的改动一起带进来。
+[Shipping 操作手册](../../skills/poteto-mode/playbooks/shipping.md) 会先独立验证每个 PR，再启用任何合并操作。每个 PR 都要在全新的上下文窗口中单独启动一个智能体，由它实际运行并证明行为符合预期。编写这项变更的智能体绝不能评判自己的改动。接着，Shipping 只会从栈底开始，逐个合入连续通过验证的 PR，默认使用 GitHub，Origin CLI 可用时则使用 Origin，并报告第一个中断这条链的 PR。如果某个已验证的 PR 下面还有未经验证的 PR，就必须先等一等，因为合入它也会把下方未经验证的改动一起带进来。
 
 下一页 [让智能体在夜间继续工作](./07-overnight.md)。

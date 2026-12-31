@@ -47,7 +47,7 @@ poteto-mode 体现的是一个人的工作风格。支撑它的操作手册、�
 /correct agents keep calling the database client directly instead of going through the repository layer
 ```
 
-它会阅读近期提交、回退记录、评审意见和解释变通做法的注释，再将错误归类。每类错误至少出现两次才会计入。它会优先解决最常出现的几类，每类单独做一次提交，采用上述顺序中最靠前且可行的办法，并用过去真实发生的错误证明每项新检查都能报错。它还会在智能体指令文件中维护一张表，列出每条规则及强制执行它的机制，这样没有任何机制保障的规则一再被违反时，就能看出来。回复会逐类列出证据、采用的解决层级，以及为什么排在更前面的方法行不通。
+它会阅读近期提交、回退记录、评审意见和解释变通做法的注释，再将错误归类。每类错误至少出现两次才会计入。它会优先解决最常出现的几类，每类单独做一次提交，采用上述顺序中最靠前且可行的办法，并用过去真实发生的错误证明每项新检查都能报错。它还会在智能体指令文件中维护一张表，列出每条规则及强制执行它的机制。如果某条规则已在表中却没有强制执行机制，再次违反这条规则就算重复犯错。回复会逐类列出证据、采用的解决层级，以及为什么排在更前面的方法行不通。
 
 不带参数运行时，它会自己从历史记录中找出错误类别。`/reflect` 和 `/correct` 各有分工。`/reflect` 根据一次会话改进技能，`/correct` 则修改仓库，防止整类错误再次出现。如果修复需要设立新的边界，就搭配 `/architect` 使用。[并行运行多个项目](./07-overnight.md#run-many-projects-in-parallel) 中有一段提示词，能在整个仓库范围内结合这两种做法。
 
@@ -69,7 +69,7 @@ poteto-mode 体现的是一个人的工作风格。支撑它的操作手册、�
 /poteto-mode write a skill for verifying database migrations in this repo
 ```
 
-编写技能会匹配[编写或修改技能操作手册](../../skills/poteto-mode/playbooks/authoring-a-skill.md)。它会使用 Cursor 内置的 `create-skill`，验证 frontmatter 和链接，再按「创建 PR」操作手册交付结果。写给智能体的说明比写给人的文字要求更高，因为一句没什么帮助的话，可能变成日后某个智能体照做的指令。让操作手册把好这道关，尽量别徒手编写 `SKILL.md`。
+编写技能会匹配[编写或修改技能操作手册](../../skills/poteto-mode/playbooks/authoring-a-skill.md)。它会使用 Cursor 内置的 `create-skill`，验证 frontmatter 和链接，再按「创建 PR」操作手册交付结果。写给智能体的说明比写给人的文字要求更高，因为一句没什么帮助的话，可能变成日后某个智能体照做的指令。请按操作手册执行这些检查，不要跳过流程直接编写 `SKILL.md`。
 
 有两类特殊技能各自配有专用生成器。必须实际操作应用并证明行为符合预期的，属于验证技能，请使用 [`/create-verification-skill`](../../skills/create-verification-skill/SKILL.md) 和 [`/maintain-verification-skill`](../../skills/maintain-verification-skill/SKILL.md)。通过模型检查器、证明或其他验证器检查代码某项性质的，属于形式化验证技能，请使用 [`/create-formal-verification-skill`](../../skills/create-formal-verification-skill/SKILL.md) 和 [`/maintain-formal-verification-skill`](../../skills/maintain-formal-verification-skill/SKILL.md)。[验证与交付](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) 介绍了这两类技能。
 

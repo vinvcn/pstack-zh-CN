@@ -1,6 +1,6 @@
 ---
 name: principle-separate-before-serializing-shared-state
-description: "并发参与者可能写入同一个文件、分支、键或状态对象时应用。先消除共享。只有当「必须写入同一目标」确实是不变量时，才通过结构设计让写入串行执行。"
+description: "并发参与者可能写入同一个文件、分支、键或状态对象时应用。先消除共享。只有确实需要共用一个写入者时，才从结构上保证串行写入。"
 disable-model-invocation: true
 ---
 

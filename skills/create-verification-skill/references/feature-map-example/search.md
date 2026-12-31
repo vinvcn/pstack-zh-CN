@@ -2,24 +2,24 @@
 
 用户可以按标题或正文搜索笔记，查看匹配的笔记，并区分查询无匹配结果和搜索功能不可用这两种情况。
 
-## 子功能（Sub-features）
+## Sub-features
 
 - `search-open` 从浏览器中每个受支持的入口打开搜索。
-- `search-match` 返回标题和正文匹配的结果，保留笔记数据不变。
+- `search-match` 返回标题或正文匹配的结果，保留笔记数据不变。
 - `search-open-result` 在笔记编辑器中打开一条搜索结果。
 - `search-empty` 查询没有匹配项时显示完整的空结果状态。
 - `search-clear` 清空查询并恢复最近笔记视图。
 - `search-cli` 从终端返回相同的匹配笔记。
 
-## 用户入口（How to get to it (user POV)）
+## How to get to it (user POV)
 
 - 在浏览器工具栏选择 `Search` 按钮。
 - 在浏览器中，当焦点位于可编辑字段以外时按 `/`。
 - 在终端运行 `notes search <query>`。
 
-## 用 control-notes 操作（Driving it with control-notes）
+## Driving it with control-notes
 
-Preconditions: 前置条件
+Preconditions:
 
 - Notes 在 `http://127.0.0.1:4173` 正常运行。
 - 一次性数据目录中有一条标题为 `Quarterly plan`、正文为 `Draft budget` 的笔记。
@@ -36,7 +36,7 @@ Preconditions: 前置条件
 - **CLI 未命中。** 搜索一个不存在的值。运行 `control-notes cli -- notes search "volcano" --format json`。退出码为 `0`，stdout 为 `[]`。
 - **取证。** 记录有结果时的状态。运行 `control-notes browser snapshot --aria --path artifacts/search/results.aria.txt` 和 `control-notes browser screenshot --path artifacts/search/results.png`。两份产物都能辨认出 Notes、查询内容和 `Quarterly plan`。
 
-## 注意事项（Gotchas）
+## Gotchas
 
 - 当焦点位于编辑器或搜索框时，按 `/` 会插入文本，无法打开搜索。
 - 结果会在短暂的防抖延迟后更新。等待结果列表或空结果提示出现，避免采用固定等待时长。

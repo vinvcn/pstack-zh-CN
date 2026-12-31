@@ -2,22 +2,22 @@
 
 用户可以从浏览器或 CLI 保存带标题的笔记、取消未完成的草稿，并从另一个面向用户的视图确认笔记已保存。
 
-## 子功能（Sub-features）
+## Sub-features
 
 - `create-open` 从浏览器中的每个入口打开空白编辑器。
 - `create-save` 持久化保存标题和正文。
 - `create-cancel` 丢弃浏览器中未完成的草稿。
 - `create-cli` 从终端创建结构相同的笔记。
 
-## 用户入口（How to get to it (user POV)）
+## How to get to it (user POV)
 
 - 在浏览器工具栏选择 `New note` 按钮。
 - 在浏览器中，当焦点位于可编辑字段以外时按 `n`。
 - 在终端运行 `notes create --title <title> --body <body>`。
 
-## 用 control-notes 操作（Driving it with control-notes）
+## Driving it with control-notes
 
-Preconditions: 前置条件
+Preconditions:
 
 - Notes 在 `http://127.0.0.1:4173` 正常运行。
 - 尚无标题为 `Release checklist` 的笔记。
@@ -31,7 +31,7 @@ Preconditions: 前置条件
 - **CLI 入口。** 创建第二条笔记。运行 `control-notes cli -- notes create --title "CLI note" --body "Created from terminal" --format json`。退出码为 `0`，stdout 包含新笔记的 ID 和标题。
 - **取证。** 从 `All notes` 重新打开两条已保存的笔记。运行 `control-notes browser snapshot --aria --path artifacts/create-note/list.aria.txt` 和 `control-notes browser screenshot --path artifacts/create-note/list.png`。产物中可见 `Release checklist` 和 `CLI note`。
 
-## 注意事项（Gotchas）
+## Gotchas
 
 - 当焦点在文本框内时，按 `n` 会输入该字符，无法打开新编辑器。
 - 保存时会去掉标题首尾的空白。断言应检查渲染出的标题，不能直接使用草稿的输入值。

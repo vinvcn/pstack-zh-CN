@@ -35,13 +35,13 @@ description: 配置 pstack 各角色使用的模型和推理预算。检测可�
 - `medium — high reasoning`
 - `small — medium reasoning`
 
-**(b) 应用预算。** 从技能默认值生成工作表。再次运行时，保留所有在模型系列、列表或别名（`inherit-parent`、`auto`）上做过调整的角色。模型系列按 **arena** 技能的阶段 A 定义，因此 Fable 自成一个系列。每个角色的目标推理级别由其默认推理级别按预算调整得出。`large` 保持原级别，`medium` 降低一级，`small` 降低两级，级别从高到低为 `xhigh` > `high` > `medium` > `low`。所有角色的级别都不得高于 `xhigh`，目标达到最低级别后就不再降低。大多数默认值都是 `xhigh`，每个预算标签都标出了这些默认值调整后的级别。将角色中每个实际模型标识符的推理级别字段设为该角色的目标级别，评审小组的条目也包括在内。推理级别字段是标识符的最后一段，如果末尾为 `fast`，则取倒数第二段。如果调整结果不在检测到的标识符中，就从检测到的同系列标识符中，选择不高于目标级别且级别最高的那个。没有合适选项时，标记该角色需要用户选择。`inherit-parent` 和 `auto` 保持不变。因此，`medium` 会将 `claude-opus-5-5-xhigh-fast` 改为 `claude-opus-5-5-high-fast`，将 `claude-opus-5-5-high-fast` 改为 `claude-opus-5-5-medium-fast`。`small` 则会分别将它们改为 `claude-opus-5-5-medium-fast` 和 `claude-opus-5-5-low-fast`。Opus 5.5 始终使用带 `-fast` 的标识符，因此每个 Opus 5.5 配置值都必须以 `-fast` 结尾。Fable 5.2 和 Gemini 没有快速版标识符，绝不要自行写一个。Gemini 4 Neon 的标识符覆盖 `low` 到 `xhigh`，没有 `max` 或 `fast` 版本，因此其席位默认使用最高级别的 `gemini-4-neon-xhigh`。评审小组中的 Gemini 4 Neon 条目单独计算目标级别，以 `xhigh` 为起点按预算调整。`large` 保留 `gemini-4-neon-xhigh`，`medium` 写入 `gemini-4-neon-high`，`small` 写入 `gemini-4-neon-medium`。
+**(b) 应用预算。** 先根据技能默认值列出各角色的模型配置。再次运行时，保留曾经调整过模型系列、列表或别名（`inherit-parent`、`auto`）的角色配置。模型系列按 **arena** 技能的阶段 A 定义，因此 Fable 自成一个系列。每个角色的目标推理级别由其默认推理级别按预算调整得出。`large` 保持原级别，`medium` 降低一级，`small` 降低两级，级别从高到低为 `xhigh` > `high` > `medium` > `low`。所有角色的级别都不得高于 `xhigh`，目标达到最低级别后就不再降低。大多数默认值都是 `xhigh`，每个预算标签都标出了这些默认值调整后的级别。将角色中每个实际模型标识符的推理级别字段设为该角色的目标级别，评审小组的条目也包括在内。推理级别字段是标识符的最后一段，如果末尾为 `fast`，则取倒数第二段。如果调整结果不在检测到的标识符中，就从检测到的同系列标识符中，选择不高于目标级别且级别最高的那个。没有合适选项时，标记该角色需要用户选择。`inherit-parent` 和 `auto` 保持不变。因此，`medium` 会将 `claude-opus-5-5-xhigh-fast` 改为 `claude-opus-5-5-high-fast`，将 `claude-opus-5-5-high-fast` 改为 `claude-opus-5-5-medium-fast`。`small` 则会分别将它们改为 `claude-opus-5-5-medium-fast` 和 `claude-opus-5-5-low-fast`。Opus 5.5 始终使用带 `-fast` 的标识符，因此每个 Opus 5.5 配置值都必须以 `-fast` 结尾。Fable 5.2 和 Gemini 没有快速版标识符，绝不要自行写一个。Gemini 4 Neon 的标识符覆盖 `low` 到 `xhigh`，没有 `max` 或 `fast` 版本，因此其席位默认使用最高级别的 `gemini-4-neon-xhigh`。评审小组中的 Gemini 4 Neon 条目单独计算目标级别，以 `xhigh` 为起点按预算调整。`large` 保留 `gemini-4-neon-xhigh`，`medium` 写入 `gemini-4-neon-high`，`small` 写入 `gemini-4-neon-medium`。
 
 **(c) 展示各角色并确认。** 展示每个角色及其模型，把不在检测结果中的实际模型标识符标为需要用户选择。还要列出第 2 步删除的每一行。询问用户是照此接受，还是要调整某些角色。可选项包括检测到的推理级别为 `xhigh` 或更低的模型，以及 `inherit-parent` 和 `auto`（两者都表示让该角色使用父会话的模型，使用 Auto 的用户可以借此继续使用 Auto）。优先使用 AskQuestion 提问，尽量避免自由文本。评审小组角色（arena runners、interrogate reviewers）的值是列表，每个条目都会运行一个子智能体，别名条目也算在内，所以列表长度决定子智能体数量。`arena cross-judge pool` 也是列表，但 Arena 只会运行一个裁判。它按列表顺序尝试，只考虑与父智能体模型来自不同厂商的值，所以请按偏好排序。Fable 和其他 Claude 模型来自同一家厂商。`inherit-parent` 或 `auto` 绝不用于裁判。`swarm workers` 是每个执行智能体的默认模型，除非竞赛或比较任务为每个方案单独指定了其他模型。
 
 ### 4. 验证
 
-写入的每个实际模型标识符都必须在检测结果中，且推理级别不得高于 `xhigh`。`inherit-parent` 和 `auto` 始终通过验证。如果用户选择的实际模型标识符不可用，停下来请用户重新选择。
+写入的每个实际模型标识符都必须在检测结果中，且推理级别不得高于 `xhigh`。`inherit-parent` 和 `auto` 始终通过验证。如果用户选择的实际模型标识符不可用，停止配置，请用户重新选择。
 
 ### 5. 写入规则
 

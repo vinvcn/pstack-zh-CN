@@ -68,13 +68,13 @@ npx skills@latest add ./skills
 
 ## 原版 README 翻译
 
-我是 [poteto](https://x.com/poteto)。我没当过总裁或 CEO，但在 Meta、Netflix 和 Cursor 都维护过几百万行规模的代码。我也是 React 核心团队的成员，参与开发和维护 React Compiler。
+我是 [poteto](https://x.com/poteto)。我既不是总裁，也不是 CEO，但我在 Meta、Netflix 和 Cursor 都做过涉及数百万行代码的开发工作。我也是 React 核心团队的成员，参与开发和维护 React Compiler。
 
 越来越多人觉得 AI 写了太多粗制滥造的代码。我也这么看。我可不想把烂代码的产量提高到二十人团队的水平。只求产量，质量跟不上，对我没什么意义。想跑得快，先把问题吃透。
 
-**我的做法就是 pstack。** 这是我每天在 Cursor 用来交付高质量代码的那套技能。它能让 Cursor 像一支真正的工程团队那样工作。我希望代码越少越好，同时质量更高。
+**我的做法就是 pstack。** 这是我每天在 Cursor 用来交付高质量代码的那套技能。它能让 Cursor 像一支真正的工程团队那样工作。我的目标是用更少的代码交付更高质量的成果。
 
-**有了 pstack，我敢放心并行。** 先跟一个智能体深入做完一件事，确认它能写出好代码，而且结果经得起检验，才有把握让多个智能体一起干。用 `poteto-mode` 启动多个智能体，让它们都遵守严谨的工程原则。
+**有了 pstack，我能放心地让多个智能体并行工作。** 先跟一个智能体深入做完一件事，确认它能写出好代码，而且结果经得起检验，才有把握让多个智能体一起干。用 `poteto-mode` 启动多个智能体，让它们都遵守严谨的工程原则。
 
 **Cursor 让你用上不同模型的长处。** 每个前沿模型各有优缺点。pstack 可以配合任意模型使用。我的许多技能本来就会在同一个工作流中使用多个模型，发挥各自的优势。
 
@@ -99,7 +99,7 @@ Claude Code 默认关闭第三方插件市场的自动更新，因此 pstack 会
 
 Claude Code 会给插件命令和智能体加前缀，例如 `/poteto-mode` 在这里写成 `/pstack:poteto-mode`。其他 Cursor 名称的对应关系见 [Claude Code 适配说明](./docs/harness/claude-code.md)。在 Claude Code 中，`/pstack:setup-pstack` 会把模型选择写入 `~/.claude/rules/pstack-models.md`。某个步骤依赖 Bugbot 或 Automations 等 Cursor 独有的功能时，会跳过并用一行解释原因。
 
-上游的 Claude Code 插件安装自仓库根目录 [`harness/pstack/`](https://github.com/cursor/plugins/tree/main/harness/pstack) 下生成的 pstack 副本，其中也包括这份 README 和使用指南。修改上游 pstack 后，要在上游仓库根目录运行 `node scripts/generate-pstack-harness-trees.mjs`，并一并提交结果。生成的副本没有及时更新，CI 就会失败。
+Claude Code 安装上游插件时，使用上游仓库根目录 [`harness/pstack/`](https://github.com/cursor/plugins/tree/main/harness/pstack) 下生成的 pstack 副本，其中也包括这份 README 和使用指南。修改上游 pstack 后，要在上游仓库根目录运行 `node scripts/generate-pstack-harness-trees.mjs`，并提交生成结果。生成的副本没有及时更新，CI 就会失败。
 
 ### 快速上手
 
@@ -110,7 +110,7 @@ Claude Code 会给插件命令和智能体加前缀，例如 `/poteto-mode` 在�
 
 刚接触 pstack？[使用指南](./docs/guide/README.md)会带你做完第一个真实任务，从设置、编写提示词，到验证结果、让任务整夜运行。遇到困难或拿不准用哪个技能，问 [`/poteto-help`](./skills/poteto-help/SKILL.md)。
 
-其余技能只在特定场合用到，模式技能会按需调用。默认情况下，委派的编码任务（功能、重构、缺陷修复、性能、爬山优化）、写作和判断都交给推理级别为 xhigh 的 Opus 5.5，各角色的推理级别都不超过 xhigh。除了评审小组，只有你明确点名，或 Opus 5.5 按同一份任务说明连续失败两次，才会用 Fable 5.2。默认评审小组由 Fable 5.2、Opus 5.5 和 Gemini 4 Neon 组成。用 [`/setup-pstack`](./skills/setup-pstack/SKILL.md) 可以逐项调整。
+其余技能只在特定场合用到，模式技能会按需调用。默认情况下，委派的编码任务（功能、重构、缺陷修复、性能、爬山优化）、写作和判断都交给推理级别为 xhigh 的 Opus 5.5，各角色的推理级别都不超过 xhigh。在评审小组之外，只有你明确指定 Fable 5.2，或 Opus 5.5 按同一份任务说明运行两次都没通过检查时，才会使用 Fable 5.2。默认评审小组由 Fable 5.2、Opus 5.5 和 Gemini 4 Neon 组成。用 [`/setup-pstack`](./skills/setup-pstack/SKILL.md) 可以逐项调整。
 
 ### 使用方法
 
@@ -145,18 +145,18 @@ morning.
 | [trace forensics](./skills/poteto-mode/playbooks/trace-forensics.md) | 分析已采集的性能资料，如 cpuprofile、trace、spindump 或堆快照。 |
 | [feature](./skills/poteto-mode/playbooks/feature.md) | 先给数据结构命名，再据此新增或改变行为。 |
 | [refactoring](./skills/poteto-mode/playbooks/refactoring.md) | 调整结构，保持对外行为不变。 |
-| [prototype](./skills/poteto-mode/playbooks/prototype.md) | 用做完即弃的原型低成本地做设计或行为决策，或通过观察在几种猜想间作出选择。 |
+| [prototype](./skills/poteto-mode/playbooks/prototype.md) | 用一次性原型快速比较设计或交互方案。能靠实验判断的问题，就观察实际结果再做选择。 |
 | [visual parity](./skills/poteto-mode/playbooks/visual-parity.md) | 让两套实现的界面逐像素一致。 |
 | [authoring a skill](./skills/poteto-mode/playbooks/authoring-a-skill.md) | 编写或修改 SKILL.md。 |
 | [eval](./skills/poteto-mode/playbooks/eval.md) | 通过盲测检查技能或提示词变更如何影响智能体行为。 |
-| [babysit](./skills/poteto-mode/playbooks/babysit.md) | 处理冲突、评审讨论和 CI，让一个 PR 或整组 PR 达到可合并状态。 |
-| [shipping](./skills/poteto-mode/playbooks/shipping.md) | 独立验证检查已通过的 PR 栈，从底部向上合并连续通过验证的部分。默认走 GitHub，也可在 origin 可用时使用它。 |
+| [babysit](./skills/poteto-mode/playbooks/babysit.md) | 处理冲突、评审讨论和 CI，让单个 PR 或整个 PR 栈达到可合并状态。 |
+| [shipping](./skills/poteto-mode/playbooks/shipping.md) | 对检查已通过的 PR 栈逐项独立验证，从栈底起，只合入连续通过验证的部分。默认使用 GitHub，Origin 可用时改用 Origin。 |
 | [autonomous run](./skills/poteto-mode/playbooks/autonomous-run.md) | 持续推进长任务，直到完成。 |
 | [autopilot-full](./skills/poteto-mode/playbooks/autopilot-full.md) | 每个独立 PR 由一名负责人跟进到合并。代码就绪时由多个智能体检查最新提交，之后每次修改补丁都重新检查。 |
 | [autopilot-stack](./skills/poteto-mode/playbooks/autopilot-stack.md) | 执行 autopilot-full 的构建和验证步骤，把评审与合并留给操作者。只在确有依赖的 PR 之上叠加新 PR。 |
 | [session pickup](./skills/poteto-mode/playbooks/session-pickup.md) | 恢复或接手上一个智能体尚未做完的工作。 |
 | [pause safely](./skills/poteto-mode/playbooks/pause-safely.md) | 妥善暂停未完成的工作，方便之后恢复。 |
-| [multi-phase plan](./skills/poteto-mode/playbooks/multi-phase-plan.md) | 规划跨阶段或涉及多个堆叠 PR 的工作。 |
+| [multi-phase plan](./skills/poteto-mode/playbooks/multi-phase-plan.md) | 规划涉及多个阶段或 PR 栈的工作。 |
 | [worktree cleanup](./skills/poteto-mode/playbooks/worktree-cleanup.md) | 通过安全检查后，清理已合并或废弃的工作树和闲置的 iOS 模拟器，释放磁盘空间。 |
 | [opening a pr](./skills/poteto-mode/playbooks/opening-a-pr.md) | 把小而有序的提交整理成可评审的 PR，标题遵循 Conventional Commits，正文写成简报。其他操作手册都在收尾时用到它。 |
 
@@ -195,20 +195,20 @@ morning.
 
 | 技能 | 什么时候用 |
 |---|---|
-| [`/poteto-mode`](./skills/poteto-mode/SKILL.md) | 大多数有一定难度的任务都可以从这里开始。 |
-| [`/poteto-help`](./skills/poteto-help/SKILL.md) | 刚接触 pstack，或拿不准用哪个技能、操作手册或原则时，先讲清目标。它会回答相关部分，并给你一段可直接输入的提示词。只有输入 `/poteto-help` 才会启动。 |
+| [`/poteto-mode`](./skills/poteto-mode/SKILL.md) | 有一定复杂度的任务，默认从这里开始。 |
+| [`/poteto-help`](./skills/poteto-help/SKILL.md) | 刚接触 pstack，或拿不准用哪个技能、操作手册或原则时，先讲清目标。它会针对你的目标解答问题，并给你一段可直接输入的提示词。只有输入 `/poteto-help` 才会启动。 |
 | [`/in-your-own-words`](./skills/in-your-own-words/SKILL.md) | 开工前让智能体用自己的话复述你的目标和要解决的问题。只在输入 `/in-your-own-words` 时启动。 |
-| [`/sharpen`](./skills/sharpen/SKILL.md) | 发出提示词前，先想深一层。看看专业人士还会做什么、从哪些原始材料入手、用什么方法和工具、如何独立核验。改写后的提示词要求智能体用原型试出能用实验决定的方案，把产品和偏好选择留给你。只改写，不执行。用 `/sharpen` 调用。 |
-| [`/reframe`](./skills/reframe/SKILL.md) | 不知道手头的东西该叫什么，很难讲清要做什么。它从你的文件和原话出发，必要时列出两三个可能的问题、区分信号及最可能的一项。再按对实现的影响列出 8 至 12 个专业术语，逐个对应原描述和查证过链接的真实项目。还会借鉴 2 至 3 个相邻领域的术语，说明类比在哪里失效，最后用新词改写描述。用 `/reframe` 调用。 |
+| [`/sharpen`](./skills/sharpen/SKILL.md) | 发出提示词前，在保持范围不变的前提下，把要求写得更深入。想想顶尖专业人士还会做哪些你没提到的事、从哪些原始材料入手、用什么方法和工具、如何独立核验。改写后的提示词要求智能体对能用实验解决的分歧做原型，把产品取舍和个人偏好留给你。只改写提示词，不执行任务。只有输入 `/sharpen` 才会启动。 |
+| [`/reframe`](./skills/reframe/SKILL.md) | 不知道手头的东西该叫什么，很难讲清要做什么。它从你的文件和原话出发，如果描述有歧义，就列出两三个可能的问题，说明如何区分，再选出最可能的一项。再按对实现的影响从大到小列出 8 至 12 个专业术语，逐一对应到原描述中的具体说法，并给出核实过链接的真实项目。还会从 2 至 3 个用不同说法解决过同类问题的相邻领域借用术语，说明类比的局限，最后用这些词改写描述。只有输入 `/reframe` 才会启动。 |
 | [`/how`](./skills/how/SKILL.md) | 逐步了解一个子系统怎样运作。 |
 | [`/why`](./skills/why/SKILL.md) | 追溯设计原因。查阅最初引入这项设计及之后每次变更的提交和 PR 讨论，线索不足时再查其他来源。引用作者的记录，标明自己的推断和记录没有回答的问题。 |
-| [`/recall`](./skills/recall/SKILL.md) | 开始或恢复工作前，从你自己的聊天历史和共享记录中还原近期背景，整理成简明的现状说明。 |
-| [`/ketchup`](./skills/ketchup/SKILL.md) | 用平实的文字和小图说明自你上次发言后，本次聊天里发生了什么。列全所有等你决定的事项，让你只读回复就能做决定，哪怕回复会变长。 |
+| [`/recall`](./skills/recall/SKILL.md) | 开始或恢复工作前，从你的聊天记录和共享资料中还原某个主题的近期背景，整理成一份现状简报。 |
+| [`/ketchup`](./skills/ketchup/SKILL.md) | 用平实的文字和小图说明自你上次发言后，本次聊天里发生了什么。列出所有等你决定的事项，让你只读回复就能做决定，哪怕回复会变长。 |
 | [`/ketchup-video`](./skills/ketchup-video/SKILL.md) | 把 `/ketchup` 的进展回顾做成带字幕的幻灯片短视频，在下方用文字列出待决定事项。 |
 | [`/blast-radius`](./skills/blast-radius/SKILL.md) | 看似很小的改动还可能破坏什么？运行真实代码，验证它能安全上线所依赖的关键事实。 |
 | [`/architect`](./skills/architect/SKILL.md) | 写跨越函数边界的代码前，先定好调用方式、类型和模块结构。 |
 | [`/arena`](./skills/arena/SKILL.md) | 让 N 个执行者并行试做同一件事，再取各自的长处。 |
-| [`/swarm`](./skills/swarm/SKILL.md) | 让 N 个执行者并行处理不同部分或竞赛任务，最后汇总成一份报告。 |
+| [`/swarm`](./skills/swarm/SKILL.md) | 让 N 个执行智能体分头处理任务或并行竞赛，最后汇总成一份报告。 |
 | [`/interrogate`](./skills/interrogate/SKILL.md) | 让不同模型从多个角度检验一份 diff，只留下实际运行能证实的问题。 |
 | [`/automate-me`](./skills/automate-me/SKILL.md) | 根据你过去实际工作的方式，起草个人 `-mode` 技能。 |
 | [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | 制作页面或仪表盘，点击按钮即可通过 webhook 唤醒 Grok Bot。包含发送密钥的交接和 Tailscale 设置。 |
@@ -218,8 +218,8 @@ morning.
 | [`/teach`](./skills/teach/SKILL.md) | 真正弄懂一次改动或一个子系统。把 how 和 why 的结果串成通俗的讲解，用一张张图逐步说明。 |
 | [`/tdd`](./skills/tdd/SKILL.md) | 修复缺陷时有低成本的本地测试途径，先写出失败的测试，再动手修复。 |
 | [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | 做完基准测试，测到提速或回退时，先核对瓶颈、调优、错误、重复测量和端到端影响，再汇报或据此行动。 |
-| [`/no-comments`](./skills/no-comments/SKILL.md) | 评审前清理注释。启动 Comment Sicko，修复采纳的问题，为注释里的约束提出可执行方案。 |
-| [`/typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | 阅读或修改 TypeScript 时，把类型系统纪律落实到具体语法。 |
+| [`/no-comments`](./skills/no-comments/SKILL.md) | 评审前清理注释。启动 Comment Sicko，修复经核实并采纳的问题，提出用代码或自动检查落实注释中约束的方案。 |
+| [`/typescript-best-practices`](./skills/typescript-best-practices/SKILL.md) | 阅读或修改 TypeScript 时，了解如何用具体语法落实「严守类型系统约束」（type-system-discipline）这条原则。 |
 | [`/figure-it-out`](./skills/figure-it-out/SKILL.md) | 没有合适的内置操作手册时，为任务设计一套严谨、可核查的流程。 |
 | [`/show-me-your-work`](./skills/show-me-your-work/SKILL.md) | 保留可供评审的决策记录，写入可随代码提交的 TSV 文件。 |
 | [`/create-verification-skill`](./skills/create-verification-skill/SKILL.md) | 项目还没有通过脚本验证应用行为的办法时，生成带功能地图的项目专用验证技能，适用于各种语言和平台。 |
@@ -292,7 +292,7 @@ help:              /poteto-help which skill should i use to review this branch?
 
 [`/poteto-mode`](./skills/poteto-mode/SKILL.md) 在收到命令的对话中运行。由这个对话负责操作手册、待办清单和每一次子智能体派发。
 
-pstack 还提供 [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md)，运行中委派任务时用它来启动子智能体。它动手前会完整阅读 `poteto-mode`，包括其中的原则索引。换成 `generalPurpose` 会跳过这一步，执行过程容易偏离要求。不要让 `poteto-agent` 负责执行操作手册本身。
+pstack 还提供 [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md)，运行中委派任务时，用它在全新的上下文窗口中启动每个子智能体。它动手前会完整阅读 `poteto-mode`，包括其中的原则索引。换成 `generalPurpose` 会跳过这一步，执行过程容易偏离要求。不要让 `poteto-agent` 负责执行操作手册本身。
 
 [`/poteto-mode`](./skills/poteto-mode/SKILL.md) 和 [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) 共用同一套封装。
 
@@ -313,23 +313,23 @@ pstack 还提供 [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md)，�
 | [attack-the-premise](./skills/principle-attack-the-premise/SKILL.md) | 基础 | 基于同一前提的两种或更多修复都没通过同一项检查时，先写下这个前提并直接检验，再考虑下一种修复。 |
 | [subtract-before-you-add](./skills/principle-subtract-before-you-add/SKILL.md) | 基础 | 先移除无用内容、重复的校验逻辑和残留的占位引用，在更简单的基础上继续开发。 |
 | [minimize-reader-load](./skills/principle-minimize-reader-load/SKILL.md) | 基础 | 数一数从问题到答案隔了几层，读者还得在脑中记住多少隐含状态。合并只有一处调用的包装层，缩小可变状态的作用范围。 |
-| [outcome-oriented-execution](./skills/principle-outcome-oriented-execution/SKILL.md) | 基础 | 重写或迁移已有明确阶段边界时，直接朝目标架构推进。避免为了维持平滑的中间状态而写注定要删的兼容代码。 |
-| [experience-first](./skills/principle-experience-first/SKILL.md) | 基础 | 优先考虑用户体验。即使少做几个功能，也要把交付的功能打磨好。 |
+| [outcome-oriented-execution](./skills/principle-outcome-oriented-execution/SKILL.md) | 基础 | 按计划分阶段重写或迁移时，逐步实现目标架构。不要为了让每个过渡阶段都能平稳运行而编写临时兼容代码。 |
+| [experience-first](./skills/principle-experience-first/SKILL.md) | 基础 | 当用户体验和实现便利性冲突时，优先考虑用户体验。宁可少做几个功能，也要打磨好交付的功能。 |
 | [exhaust-the-design-space](./skills/principle-exhaust-the-design-space/SKILL.md) | 基础 | 先做 2 至 3 个相互竞争的原型，并排比较后再决定。 |
-| [build-the-lever](./skills/principle-build-the-lever/SKILL.md) | 基础 | 编辑、迁移、分析、检查等工作只要有一定复杂度，哪怕不涉及批处理，也值得制作能执行或验证它的工具。可以是代码转换工具、脚本、生成器，或供子智能体遵循的技能。评审者能用它重跑。 |
+| [build-the-lever](./skills/principle-build-the-lever/SKILL.md) | 基础 | 编辑、迁移、分析、检查等工作只要有一定复杂度，哪怕不涉及批处理，也要制作能执行或验证它的工具。可以是代码转换工具、脚本、生成器，或供子智能体遵循的技能。评审者能用它重跑。 |
 | [model-the-domain](./skills/principle-model-the-domain/SKILL.md) | 架构 | 用结构表达领域概念，避免把规则散落在各处条件判断里。 |
 | [boundary-discipline](./skills/principle-boundary-discipline/SKILL.md) | 架构 | 在系统边界集中检查输入，例如 CLI、配置、网络和外部 API。信任内部类型，把业务逻辑放进纯函数。 |
-| [type-system-discipline](./skills/principle-type-system-discipline/SKILL.md) | 架构 | 让非法状态无法表示，为有业务含义的基础类型加上类型标记，在边界解析外部数据，穷尽所有变体，从权威 schema 推导类型。 |
+| [type-system-discipline](./skills/principle-type-system-discipline/SKILL.md) | 架构 | 让非法状态无法表示，给承载特定语义的基础类型加品牌标记，在边界处解析外部数据，穷尽所有变体，从权威模式定义推导类型。 |
 | [make-operations-idempotent](./skills/principle-make-operations-idempotent/SKILL.md) | 架构 | 即使此前的运行只完成了一部分，再次运行也能达到相同的最终状态。 |
 | [migrate-callers-then-delete-legacy-apis](./skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md) | 架构 | 同一批改动里迁移调用方并删除旧 API，避免留下兼容层。 |
 | [separate-before-serializing-shared-state](./skills/principle-separate-before-serializing-shared-state/SKILL.md) | 架构 | 先设法消除共享。只有确实必须由唯一写入方操作共享状态时，才从结构上保证串行执行。 |
-| [prove-it-works](./skills/principle-prove-it-works/SKILL.md) | 验证 | 完成任务后、宣布完成前，直接检查真实产物。运行功能，读取实际值，检查 diff。代理指标、自述或“编译通过”都不足以证明结果。 |
+| [prove-it-works](./skills/principle-prove-it-works/SKILL.md) | 验证 | 完成任务后、宣布完成前，直接检查真实产物。运行功能，读取实际值，检查 diff。间接指标、自行汇报或“编译通过”都不足以证明结果。 |
 | [fix-root-causes](./skills/principle-fix-root-causes/SKILL.md) | 验证 | 从每个症状追到系统最先出错的地方，在那里修复。只有被处理的状态本来就合理时，增加保护条件才算修复。 |
-| [sequence-verifiable-units](./skills/principle-sequence-verifiable-units/SKILL.md) | 验证 | 批量修改、迁移、重复操作，以及安排提交和 PR 顺序时，拆成每步结束都能独立验证的小单元。验证后再做下一步，按评审者能逐步核实的顺序交付。 |
+| [sequence-verifiable-units](./skills/principle-sequence-verifiable-units/SKILL.md) | 验证 | 批量修改、迁移、重复操作，以及安排提交和 PR 顺序时，拆成每步结束都能独立验证的小单元。验证通过后再做下一步，按评审者能逐步核实的顺序交付。 |
 | [test-behavior-not-implementation](./skills/principle-test-behavior-not-implementation/SKILL.md) | 验证 | 无论新增、修改还是保留测试，都要断言使用者能观察到的行为。行为坏了测试就失败，只有内部实现变化时仍应通过。 |
-| [explain-the-number](./skills/principle-explain-the-number/SKILL.md) | 验证 | 相信、汇报或使用提速、回退、吞吐量、延迟或评测结果前，先找出限制因素，排除测到了其他工作的可能。 |
-| [guard-the-context-window](./skills/principle-guard-the-context-window/SKILL.md) | 委派 | 大量材料交给子智能体处理，主线程只留摘要。 |
-| [never-block-on-the-human](./skills/principle-never-block-on-the-human/SKILL.md) | 委派 | 可逆的事先推进，拿出结果让用户纠偏。不可逆的操作留给用户确认。 |
+| [explain-the-number](./skills/principle-explain-the-number/SKILL.md) | 验证 | 测出提速幅度、性能退化幅度、吞吐量、延迟或评测结果后，先找出瓶颈，确认测到的确实是目标工作，再采信、汇报或据此行动。 |
+| [guard-the-context-window](./skills/principle-guard-the-context-window/SKILL.md) | 委派 | 大量材料交给子智能体处理，主对话只保留摘要。 |
+| [never-block-on-the-human](./skills/principle-never-block-on-the-human/SKILL.md) | 委派 | 可撤销的操作直接做，展示结果，让用户有机会纠正。不可逆的操作要先征得用户确认。 |
 | [encode-lessons-in-structure](./skills/principle-encode-lessons-in-structure/SKILL.md) | 改进流程 | 把规则落实为静态检查、元数据开关、运行时检查或脚本，减少额外说明。 |
 
 </details>

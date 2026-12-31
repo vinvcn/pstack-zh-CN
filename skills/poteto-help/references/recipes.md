@@ -4,7 +4,7 @@
 
 ## 理解代码
 
-- 读完这段讨论，用自己的话讲清真正的问题。 `/poteto-mode read <thread>. restate the underlying issue in your own words, in plain english.`
+- 读完这段讨论，用自己的话复述根本问题，表达时用平实的语言。 `/poteto-mode read <thread>. restate the underlying issue in your own words, in plain english.`
 - 先复述这段较长或比较杂乱的需求。 `/in-your-own-words <long or messy ask>`
 - 帮我完善准备发送的提示词。 `/sharpen <the prompt you're about to send>`
 - 用专业术语重新描述我要做的东西。 `/reframe <what you're building, in your own words>`
@@ -20,8 +20,8 @@
 - 用项目验证技能复现，在 main 上也能复现就修复，附上视频证据。 `/poteto-mode repro this with /verify-<app>. if it repros on main, fix it and show me a video as proof.`
 - 先复现，有低成本测试途径就先写失败测试，修复后重跑。 `/poteto-mode repro <bug> first. if there's a cheap test path, /tdd it. then fix and rerun.`
 - 增加指定行为，保持现有输出逐字节不变，两项都要验证。 `/poteto-mode add <behavior>. <current output> stays byte-identical. verify both.`
-- 把代码移入一个模块，先记录现有输出，再证明迁移后行为不变。 `/poteto-mode move <code> into one module, zero behavior change. record the current output first and prove it's unchanged after.`
-- 根据给定数据和耗时追踪瓶颈，修复实测原因，比较前后结果。 `/poteto-mode <operation> takes <time> on <fixture>. trace it, fix the measured cause, show me before and after.`
+- 先记录当前输出，再把代码移入一个模块。行为必须完全不变，改完要证明输出与之前一致。 `/poteto-mode move <code> into one module, zero behavior change. record the current output first and prove it's unchanged after.`
+- 根据给定的测试数据和耗时追踪瓶颈，解决实测发现的问题，展示改动前后的结果。 `/poteto-mode <operation> takes <time> on <fixture>. trace it, fix the measured cause, show me before and after.`
 
 ## 设计与规划
 
@@ -29,7 +29,7 @@
 - 先设计架构，用原型回答悬而未决的问题，等我评审后再继续。 `/poteto-mode we need <feature>. /architect it first, and answer open questions with prototypes. let me review before proceeding.`
 - 先写一篇新包的使用教程，再解释它比现有方案好在哪里。 `/poteto-mode write a tutorial for how i would use <new package> first. then /teach me why it beats the current one.`
 - 请其他模型独立评估这段讨论和我们的方案。 `ask /arena for a second opinion on this thread and our approach.`
-- 把设计拆成小而可验证的 PR，每个都写明验证步骤。 `/poteto-mode turn this design into a plan. small verifiable PRs, each with its own verification steps.`
+- 把设计写成计划，按可验证的小 PR 拆分，为每个 PR 写明验证步骤。 `/poteto-mode turn this design into a plan. small verifiable PRs, each with its own verification steps.`
 - 规划库迁移，拆成可验证的小 PR，连原有缺陷在内的行为都要一致。 `/poteto-mode plan the migration of <library> to <target>. small verifiable PRs. the result must match the original exactly, bugs included.`
 
 ## 评审与交付
@@ -44,7 +44,7 @@
 
 ## 离开之前与回来之后
 
-- 从指定基准新建工作树，按约定标准运行到完成。保留决策日志，提交前无需询问。几小时后仍无路可走时，停下来写明原因。 `/poteto-mode im going to bed. <goal> in a fresh worktree off <base>. done means <checks>. keep a decision log. don't ask me before committing. /loop until done. if you're truly stuck after a few hours, stop and write up why.`
+- 我要睡了。请从指定基准新建工作树，按约定标准运行到完成。保留决策日志，提交前无需询问。几小时后仍无路可走时，停下来写明原因。 `/poteto-mode im going to bed. <goal> in a fresh worktree off <base>. done means <checks>. keep a decision log. don't ask me before committing. /loop until done. if you're truly stuck after a few hours, stop and write up why.`
 - `/show-me-your-work catch me up on what you did last night.` 先读回复中的 Attention 一节。
 - 回顾当前对话。 `/ketchup` 概述本次聊天中自你上一条消息以来的进展，并列出所有等你决定的事项。
 - 队列中的事项彼此独立，分别自动推进到合并。 `/poteto-mode full autopilot on this queue. each item is independent.`

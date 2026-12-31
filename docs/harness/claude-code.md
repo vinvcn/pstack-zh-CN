@@ -42,7 +42,7 @@ pstack 技能采用 Cursor 的名称。在 Claude Code 中，每次会话先阅�
 
 Claude Code 会在每个新会话中加载所有 `.md` 规则文件，目录为 `~/.claude/rules/`，所以 `setup-pstack` 会把规则写到这里。执行技能步骤时，按以下方式调整。
 
-- 检测。检测 `model` 可选值，以 `Agent` 工具 schema 列出的模型为准，每个模型搭配一个取自 `effort` 可选值的推理级别。实际模型写成 `<model> <effort>`，例如 `opus xhigh`。推理级别位于最后一段，因此预算步骤可以照原样执行。
+- 检测模型。可用模型以 `model` 的可选值为准，这些值由 `Agent` 工具的 schema 列出。为每个模型从 `effort` 的可选值中选一个推理级别。实际模型写成 `<model> <effort>`，例如 `opus xhigh`。推理级别位于最后一个空格之后，因此可以照常执行设置预算的步骤。
 - 默认值。按上表映射每个默认标识符。`claude-opus-5-5-xhigh-fast` 对应 `opus xhigh`，`claude-opus-5-5-high-fast` 对应 `opus high`，`claude-fable-5-2-high` 对应 `fable high`，`gemini-4-neon-xhigh` 对应 `inherit-parent`。
 - 写入。将规则写入 `~/.claude/rules/pstack-models.md`，省略 frontmatter，然后依次写入注释行、`# budget` 行以及第 5 步中每个角色各自的配置行。覆盖整个文件。绝不要把角色配置行写入 `CLAUDE.md` 或 `AGENTS.md`。
 

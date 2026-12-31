@@ -90,7 +90,7 @@ ask /arena for a second opinion on this thread and our approach
 /create-formal-verification-skill the retry queue. a message must never be delivered twice.
 ```
 
-智能体会在声明的范围内检查某项性质在所有情况下是否都成立。如果代码已经违反该性质，你会得到一个用代码中的术语表述的反例。它还会交付一个项目技能，今后每逢这段代码有改动，下一个智能体就可以运行它。
+智能体会在声明的范围内检查某项性质在所有情况下是否都成立。如果代码已经违反该性质，你会得到一个用代码中的术语表述的反例。它还会交付一个项目技能，此后每次修改这段代码时，接手的智能体都会运行它。
 
 ## 发布数字前先核查
 
@@ -98,7 +98,7 @@ ask /arena for a second opinion on this thread and our approach
 /benchmark-checklist vet this 40% speedup before it goes in the pr description
 ```
 
-你会得到更快、更慢、测不出差异或无法得出结论四种判断之一，同时还会拿到运行次数、数值范围和限制该数字的因素。
+你会得到更快（faster）、更慢（slower）、未测出差异（no measurable difference）或证据不足（inconclusive）四种判断之一，同时还会看到运行次数、数值范围和性能瓶颈。
 
 ## 不再反复纠正同一种错误
 
@@ -175,7 +175,7 @@ apply prove it works. show me the real output, not the build log.
 - **接受每一条评审意见。** 机器人和人提交的评论里都混杂着真正的问题和干扰信息。`/interrogate` 只会保留重跑后能证实的发现，并列出舍弃了什么以及原因。无论是保留还是舍弃，你都可以推翻它的判断。
 - **把 `auto` 当成模型标识符。** `auto` 和 `inherit-parent` 都表示「省略模型字段，让子智能体继承父会话的模型」。各角色的说明见[设置 pstack](./01-setup.md)。
 - **构建通过就报告成功。** 构建只能证明代码可以编译。要求运行真实命令、走一遍实际流程、读取存储的值或查看性能分析结果，并让智能体在回复中附上证据。
-- **徒手编写 `SKILL.md`。** 使用[编写或修改技能操作手册](../../skills/poteto-mode/playbooks/authoring-a-skill.md)，确保经过验证和评审。
+- **跳过流程直接编写 `SKILL.md`。** 使用[编写或修改技能操作手册](../../skills/poteto-mode/playbooks/authoring-a-skill.md)，确保经过验证和评审。
 
 本指南到此结束。如果你是跳着读的，请回到[设置 pstack](./01-setup.md)，实际运行一项任务。多动手，才能养成这些习惯。
 

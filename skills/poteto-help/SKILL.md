@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 如果消息要求直接做事，例如「用 pstack 修复这个缺陷」，就不属于帮助问题。阅读 [`poteto-mode`](../poteto-mode/SKILL.md)，按它的要求执行任务，并提醒一次，使用自定义模式可以让它持续生效。
 
-本文件把问题对应到提供答案的技能和指南页面。细节以这些文件为准。引用之前，先阅读问题对应的文件。如果它与本文件有出入，信任对应文件。这里的链接指向已安装插件内的文件，用户可能打不开，因此给用户提供该文件公开版本的链接，方法是在 `https://github.com/cursor/plugins/blob/main/pstack/` 后接上文件路径。
+本文件说明各类问题应查阅哪些技能和指南页面。引用之前，先阅读对应文件。如有出入，具体细节以对应文件为准。这里的链接指向已安装插件内的文件，用户可能打不开，因此给用户提供该文件公开版本的链接，方法是在 `https://github.com/cursor/plugins/blob/main/pstack/` 后接上文件路径。
 
 ## 弄清用户的需求
 
@@ -35,7 +35,7 @@ disable-model-invocation: true
 
 ## 完成初始设置
 
-1. 在聊天中输入 `/add-plugin pstack` 安装，或从侧边栏的 Customize 安装。这里和下文的插件市场命令安装的是上游英文版，中文版的安装方法见下方 README。
+1. 在聊天中输入 `/add-plugin pstack` 安装，或从侧边栏的 Customize 安装。这里和下文的插件市场命令安装的是上游英文版。安装中文版请参阅本地 README 的「30 秒安装」一节。
 2. 运行 [`/setup-pstack`](../setup-pstack/SKILL.md)。它会询问推理预算，为每个角色分配模型，并写入一条在新聊天中生效的规则。接着，它会分别询问一次，是否为项目生成验证技能和形式化验证技能。如果已有某一种，就不再询问该项。
 3. 使用 `/poteto-mode` 启动一项实际任务，写明目标，并给出能判定通过或失败的检查。
 
@@ -43,7 +43,7 @@ disable-model-invocation: true
 
 如果用户担心成本，说明 token 花在什么地方，以及怎样节省。pstack 会在子智能体和评审小组上额外消耗 token。可以重新运行 `/setup-pstack`，选择更小的预算或更便宜的模型。角色设为 `auto` 或 `inherit-parent` 后，会沿用聊天所用的模型。如果聊天使用 Auto 或更便宜的模型，这样可以节省 token。评审小组列表中的每个条目都会启动一个子智能体，缩短列表就能减少子智能体的数量。把 `/poteto-mode` 留给需要严谨处理的工作。
 
-pstack 为 Cursor 设计，也可以安装在 Claude Code 中。先运行 `/plugin marketplace add cursor/plugins`，再运行 `/plugin install pstack@cursor-plugins`。在 Claude Code 中，每条命令都要加上 `pstack:` 前缀，例如 `/pstack:poteto-mode`。[Claude Code 适配说明](../../docs/harness/claude-code.md) 给出了 Cursor 各个名称的对应关系。需要 Bugbot 或 Automations 等 Cursor 专属功能的步骤会跳过，并附上一行说明。
+pstack 为 Cursor 设计，也可以安装在 Claude Code 中。先运行 `/plugin marketplace add cursor/plugins`，再运行 `/plugin install pstack@cursor-plugins`。在 Claude Code 中，每条 pstack 技能命令都要加上 `pstack:` 前缀，例如 `/pstack:poteto-mode`。[Claude Code 适配说明](../../docs/harness/claude-code.md) 给出了 Cursor 各个名称的对应关系。需要 Bugbot 或 Automations 等 Cursor 专属功能的步骤会跳过，并附上一行说明。
 
 这些技能采用 Agent Skills 格式，因此其他工具也能读取。不过，包括 `/poteto-mode`、`/how` 和 `/teach` 在内的大多数工作流技能都会启动 Cursor 子智能体，有些还会按角色分配模型。自定义模式和 `/loop` 也都属于 Cursor 的功能，因此这些部分在其他工具里可能无法正常工作。
 
@@ -57,7 +57,7 @@ pstack 为 Cursor 设计，也可以安装在 Claude Code 中。先运行 `/plug
 - 在 Mac 上按 Option+Enter、在 Windows 上按 Alt+Enter，或从技能条目选择 Use as Mode，就会将它设为自定义模式。此后每轮对话都会在上下文中保留它，直到用户退出该模式。遇到闲聊时，它不会介入。
 - Cursor 的文档列出 Agents Window 和 CLI 支持自定义模式。在其他地方，每项新任务都要以 `/poteto-mode` 开头。
 
-提到这个问题时，附上 [Cursor 技能文档](https://cursor.com/docs/skills)的链接。聊天进行到一半时，说「new task」可以让模式重新匹配操作手册。`/poteto-mode` 已经会为操作手册各步骤启动的子智能体使用 `poteto-agent`。如果希望自己派发的子智能体也有相同的工作风格，就用 `subagent_type: "poteto-agent"` 启动它。每个子智能体都必须在全新的上下文窗口中启动，不得继承父会话的上下文。
+提到这个问题时，附上 [Cursor 技能文档](https://cursor.com/docs/skills)的链接。聊天进行到一半时，说「new task」可以让模式重新匹配操作手册。`/poteto-mode` 执行操作手册的步骤时，会使用 `poteto-agent` 启动子智能体。如果希望自己派发的子智能体也有相同的工作风格，就用 `subagent_type: "poteto-agent"` 启动它。每个子智能体都必须在全新的上下文窗口中启动，不得继承父会话的上下文。
 
 ## 选择技能
 
@@ -73,19 +73,19 @@ pstack 为 Cursor 设计，也可以安装在 Claude Code 中。先运行 `/plug
 | 了解代码为什么写成这样，或某个数字从何而来 | [`/why`](../why/SKILL.md) |
 | 通过平实的讲解理解一项变更或一个子系统 | [`/teach`](../teach/SKILL.md) |
 | 回顾自己最近围绕某个主题做的工作 | [`/recall`](../recall/SKILL.md) |
-| 通过平实的语言和小图示，了解当前聊天中自上一条消息以来的变化。列出每个等用户拍板的事项，让用户只看回复就能决定 | [`/ketchup`](../ketchup/SKILL.md) |
+| 通过平实的语言和小图示，了解当前聊天中自用户上次发言以来的变化。列出每个等用户拍板的事项，让用户只看回复就能决定 | [`/ketchup`](../ketchup/SKILL.md) |
 | 像 `/ketchup` 一样了解进展，但以带字幕的幻灯片短视频展示，并在下方用文字列出待决事项 | [`/ketchup-video`](../ketchup-video/SKILL.md) |
 | 了解一小段改动可能破坏其他哪些地方 | [`/blast-radius`](../blast-radius/SKILL.md) |
 | 编写跨越函数边界的代码前，先确定类型和模块结构 | [`/architect`](../architect/SKILL.md) |
 | 按同一份任务说明尝试多个方案，再融合各自的长处 | [`/arena`](../arena/SKILL.md) |
-| 让云端智能体分块并行检查，或让执行智能体竞赛 | [`/swarm`](../swarm/SKILL.md) |
+| 让执行智能体在云端分块并行检查或展开竞赛 | [`/swarm`](../swarm/SKILL.md) |
 | 让不同模型评审代码差异，尝试找出破绽 | [`/interrogate`](../interrogate/SKILL.md) |
 | 如果在本地做测试的成本较低，就先写测试再修复缺陷 | [`/tdd`](../tdd/SKILL.md) |
 | 在处理 `.ts` 或 `.tsx` 文件时应用 TypeScript 规则 | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
 | 评审前，让没写过这些注释的评审者清理注释 | [`/no-comments`](../no-comments/SKILL.md) |
 | 清除文稿中明显的 AI 写作痕迹 | [`/unslop`](../unslop/SKILL.md) |
 | 按标准撰写文档、RFC、README、PR 描述或提交说明 | [`/technical-writing`](../technical-writing/SKILL.md) |
-| 用平实的语言再听一遍上一条回复 | [`/bro`](../bro/SKILL.md) |
+| 让智能体用平实的语言复述上一条回复 | [`/bro`](../bro/SKILL.md) |
 | 让智能体能用脚本操作应用并证明实际行为符合预期 | [`/create-verification-skill`](../create-verification-skill/SKILL.md) |
 | 让验证技能和功能地图重新与应用保持一致 | [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
 | 对竞态条件、不变量或其他测试很难覆盖的性质做形式化验证 | [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) |
@@ -108,7 +108,7 @@ pstack 为 Cursor 设计，也可以安装在 Claude Code 中。先运行 `/plug
 
 - `/how` 解释代码做了什么。`/why` 解释背后的原因。`/teach` 运行其中一个或两个，再用平实的语言讲解结果。
 - `/arena` 给每个执行智能体相同的任务说明，再合并各自的长处。`/swarm` 会分块执行工作或组织竞赛，最后返回一份汇总报告。
-- `/interrogate` 评审代码差异。`/blast-radius` 查找变更范围之外可能受损的地方，并证明保证这次变更安全的那个关键事实。
+- `/interrogate` 评审代码差异。`/blast-radius` 查找变更范围之外可能受损的地方，并找出决定本次变更是否安全的关键事实，验证它是否成立。
 - `/recall` 从近期多个聊天中还原上下文。`/ketchup` 只总结当前聊天中自用户上一条消息以来的情况。如果要恢复某个特定的聊天或分支，使用「接续会话」操作手册。
 - `/figure-it-out` 设计一套严谨的执行流程。「自主运行」操作手册则推动一项任务一直执行到满足完成条件。
 - `/correct` 从智能体反复犯的错误入手，把解决办法落实到代码中。`/no-prose` 自上而下审查已有的文档、规则和技能，删除没能通过盲法消融实验的文字。
@@ -162,4 +162,4 @@ pstack 没有专门的规划技能，可以和 Cursor 的 Plan Mode 搭配使用
 
 ## 回复
 
-先直接给出答案。最多提供一个提示词示例，放在代码块中。如果 [`references/recipes.md`](references/recipes.md) 中有合适的示例，就据此改写，然后附上相应文件的链接。除非用户要求完整的对照表，否则保持简短。
+先直接给出答案。最多提供一个提示词示例，放在代码块中。如果 [`references/recipes.md`](references/recipes.md) 中有合适的示例，就据此改写。最后附上答案所依据的文件链接。除非用户要求完整的对照表，否则保持简短。

@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 3. 删掉句末没有补充事实的“-ing”短语，例如“highlighting...”“ensuring...”。
 5. 不用“专家认为”这类含糊的归因。写明来源或删掉。
-7. 避免 AI 惯用词，包括 additionally、crucial、delve、enhance、foster、landscape、pivotal、showcase、testament、underscore、vibrant。
+7. 不用 AI 惯用词，包括 additionally、crucial、delve、enhance、foster、landscape、pivotal、showcase、testament、underscore、vibrant。
 8. 直接用“is”或“has”，避开“serves as”“stands as”“boasts”“features”。
 9. 删去“not just X, but Y”这类句式，直接说重点。
 10. 不要硬凑三点。
@@ -20,7 +20,7 @@ disable-model-invocation: true
 12. 只有 X 和 Y 确实在同一尺度上，才用“从 X 到 Y”。
 13. 不用长破折号、短破折号或充当破折号的连字符，也不要用括号顶替。改用句号或逗号。
 14. 冒号只用于引出列表或例子，不能在句中连接前后两部分。
-15. 不必把每个专有名词或首字母缩写都加粗。
+15. 不要把每个专有名词或首字母缩写都加粗。
 16. 避免用加粗标签和冒号重复本行内容，例如“**Performance:** Performance improved...”。加粗的引导句如果以句号结尾且提供了新细节，则可以保留。
 17. 英文标题用句首大写。
 18. 不用装饰性的表情符号。

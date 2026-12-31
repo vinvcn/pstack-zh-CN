@@ -1,6 +1,6 @@
 ---
 name: sharpen
-description: "保持任务范围不变，挖深要求并改写提示词。用 /sharpen 调用。"
+description: "保持任务范围不变，深化要求并改写提示词。用 /sharpen 调用。"
 disable-model-invocation: true
 ---
 

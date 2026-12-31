@@ -24,7 +24,7 @@ pstack 把工程任务拆成有明确完成条件的步骤。用下面的例子�
 
 **角色（Role）** 表示要做的工作。**模型标识符（Model slug）** 表示交给哪个模型。**推理预算（Reasoning budget）** 用来调整各角色的推理级别。[setup-pstack](./skills/setup-pstack/SKILL.md) 维护这些配置。
 
-**评审小组（Panel）** 由多个独立执行或评审任务的模型组成。[arena](./skills/arena/SKILL.md) 让多方试做同一任务并整合方案。[swarm](./skills/swarm/SKILL.md) 可以分片并行或安排竞赛。[interrogate](./skills/interrogate/SKILL.md) 集中查找有运行证据的问题。
+**评审小组（Panel）** 由多个独立完成任务或评审的智能体组成。每个席位对应一个智能体，可以使用不同的模型。[arena](./skills/arena/SKILL.md) 让多方试做同一任务并整合方案。[swarm](./skills/swarm/SKILL.md) 可以分片并行或安排竞赛。[interrogate](./skills/interrogate/SKILL.md) 集中查找有运行证据的问题。
 
 ### 用什么证明结果
 
@@ -40,7 +40,7 @@ pstack 把工程任务拆成有明确完成条件的步骤。用下面的例子�
 
 **PR 栈（PR stack）** 是一组按依赖关系排列的 PR。栈底的 PR 以主干为目标，其上的 PR 依赖下方的改动。**最新提交（Head）** 标识分支当前的版本。提交变化后，要按[合入操作手册](./skills/poteto-mode/playbooks/shipping.md)判断原有验证结论是否仍适用。
 
-**就绪待合并（Merge-ready）** 表示合并所需的条件已经满足。**已合并（Merged）** 表示变更确实进入目标分支。只进入合并队列时，仍需查询最终结果。
+**就绪待合并（Merge-ready）** 表示 PR 已处理完冲突、评审意见和 CI 问题，可以进入合入流程。仍需按操作手册独立验证当前改动。**已合并（Merged）** 表示变更确实进入目标分支。只进入合并队列时，仍需查询最终结果。
 
 ## 术语间关系
 
@@ -51,5 +51,5 @@ pstack 把工程任务拆成有明确完成条件的步骤。用下面的例子�
 ## 容易混淆的说法
 
 - [how](./skills/how/SKILL.md) 查现在怎样运行，[why](./skills/why/SKILL.md) 查当初为什么这样设计。[teach](./skills/teach/SKILL.md) 把两类材料组织成讲解。
-- [recall](./skills/recall/SKILL.md) 跨会话恢复某个主题的背景，[ketchup](./skills/ketchup/SKILL.md) 只回顾当前对话中自用户上次发言以来的变化。[接手续办](./skills/poteto-mode/playbooks/session-pickup.md) 则要继续执行一项具体工作。
+- [recall](./skills/recall/SKILL.md) 跨会话恢复某个主题的背景，[ketchup](./skills/ketchup/SKILL.md) 回顾你上次发言以来本次对话的进展，列出所有等你决定的事项。[接续会话](./skills/poteto-mode/playbooks/session-pickup.md) 则要继续执行一项具体工作。
 - [Benny](./automations/benny/README.md) 是单独配置的自动化包。分诊、复现与修复都受其权限和证据规则约束。安装 pstack 不会启动 Benny。
