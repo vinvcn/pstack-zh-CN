@@ -22,6 +22,18 @@ mkdir "$target" && git archive HEAD | tar -x -C "$target"
 
 重载 Cursor 窗口，运行 [`/setup-pstack`](./skills/setup-pstack/SKILL.md) 选择推理预算和模型。命令只在新建的目录里展开已提交的文件。若该目录已存在，先核对已有版本。安装方式见 [Cursor 本地插件说明](https://cursor.com/docs/plugins#test-plugins-locally)。
 
+**Codex 本地插件**
+
+从仓库根目录用 Node.js 22.19+ 构建，保留生成的本地市场。需要支持 `codex plugin add` 的 Codex CLI。
+
+```sh
+node codex-plugin/build.mjs &&
+codex plugin marketplace add "$PWD/codex-plugin/dist" &&
+codex plugin add pstack-zh@vinvcn-pstack
+```
+
+新开会话，在技能选择器里搜 `poteto-help`，选择来自 `pstack-zh` 的条目。在 CLI 或 IDE 中可以发送 `$pstack-zh:poteto-mode 先只读调查这个问题，等我确认再修改。` 插件自带依赖。已有 Matt 时，用 `$pstack-zh:tdd` 和 `$pstack-zh:teach` 选择 Poteto，原有的 `$tdd` 与 `$teach` 保留。无需再单独导入本仓库的技能。详见 [Codex 安装、按次选择与卸载](./codex-plugin/README.md)。
+
 **DeepSeek Harness（dsh）**
 
 ```sh
