@@ -1,3 +1,4 @@
+import { registerWorkflow, workflowNote } from './workflow.mjs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,7 +27,8 @@ export function createProvider() {
       if (!entry) return
       const { locator, rank, ...metadata } = entry
       const raw = await readFile(entry.path, 'utf8')
-      const content = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
+      const note = entry.name === 'zh-pstack-poteto-mode' ? workflowNote(locator) : ''
+      const content = note + raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
       return { ...metadata, content, resourceBase: { kind: 'directory', path: locator } }
     },
   }
@@ -34,4 +36,5 @@ export function createProvider() {
 
 export function apply(ctx) {
   ctx.skills.registerProvider(createProvider)
+  registerWorkflow(ctx, join(root, 'poteto-mode'))
 }

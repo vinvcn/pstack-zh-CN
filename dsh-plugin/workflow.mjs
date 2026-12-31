@@ -1,0 +1,224 @@
+import { randomUUID } from 'node:crypto'
+import { lstatSync } from 'node:fs'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
+
+const routes = new Set(['feature', 'refactoring', 'bug-fix'])
+const checkpoint = 'throughput checkpoint: n/a, read-only investigation'
+const firstLine = dir => 'Read ' + join(dir, 'worker.md') + ' before anything else.'
+
+export function workflowNote(dir) {
+  return `
+## dsh 执行顺序（仅主会话）
+
+1. 首条回复复述目标和最小改动。先用 read 完整读取 ${join(dir, '../../docs/harness/dsh.md')} 和选定的 ${dir}/playbooks/*.md，随即用 todo_write 按手册逐步建清单，然后再调查项目。列目录不算读取。缺工具时说明限制，不得越权补做。用户要求先确认时，停在问题清单，明确批准前不写入、不派发实现。
+2. 修缺陷选 bug-fix。亲自复现，派独立子任务调查根因，读 why 核对历史。能低成本复现时读 tdd，再另派实现，保留先失败再通过的输出。开发功能选 feature，读 architect，逐项记录四项吞吐量待办，交付时列出吞吐量和设计备选对比表。重构选 refactoring，先锁定基线，跨函数读 architect，再派发机械性编辑，自己回放基线。以上三类的代码、测试、文档修改都交给子会话，主会话只规划、核验和汇报，不用 shell 代写。
+3. 只读任务选 investigation，把「${checkpoint}」原样写入待办。接手项目或问及动机时读 why，查历史并区分证据和推断。仅在代码审查时读 no-comments，单独派 comment-sicko 只读检查，禁止改动。核对结果，读 unslop 再交付。
+4. 每次派发用 subagent 开全新上下文。prompt 第一行原样写
+${firstLine(dir)}
+第二行提供角色绝对路径 ${join(dir, '../../agents/poteto-agent.md')}（注释检查换成 comment-sicko.md），普通子任务再附 ${join(dir, 'SKILL.md')}。要求依次用 read 读完这些文件。写清目标、范围、验证方式和用户限制，禁止二次派发。子会话只执行分工。
+5. 临时验证首选标准输入和内存，不用系统临时目录、项目外路径或重定向落盘。确需落盘，只允许主会话在确认不存在后使用本次专属目录 .scratch/poteto-${randomUUID()}。用 write 创建，清理时用 rm 删除具体文件并用 rmdir 删除本次空目录。只清理自己新建的文件和空目录。交付前复查目录不存在并检查 git status，禁止整体删除 .scratch。清理受阻时报告具体残留。
+`
+}
+
+function update(state, event, dir, child) {
+  const { type, data } = event
+  if (type === 'user/message') {
+    const { kind, name } = data.source
+    const text = () => data.content.map(block => block.text ?? '').join('\n')
+    if (!child && kind === 'skill-invocation') {
+      if (name !== 'zh-pstack-poteto-mode') return
+      const scratch = text().match(/\.scratch\/poteto-[a-f0-9-]{36}/)?.[0]
+      return { scratch, pending: new Map() }
+    }
+    if (child && !state && kind === 'agent-message' && text().split('\n').includes(firstLine(dir))) {
+      return { required: roleFiles(dir, text()), pending: new Map() }
+    }
+    if (state && kind === 'user') state.reminded = false
+  }
+  if (!state) return
+  if (type === 'assistant/message' && state.book === 'investigation' &&
+      data.message.content.some(block => block.type === 'text' && block.text.includes(checkpoint))) {
+    state.checkpoint = true
+  }
+  if (type === 'tool/call' && ['read', 'todo_write'].includes(data.name)) {
+    state.pending.set(data.callId, data)
+  }
+  if (type === 'tool/result') {
+    const { toolCallId, isError } = data.message
+    const call = state.pending.get(toolCallId)
+    state.pending.delete(toolCallId)
+    if (!call || isError) return state
+    let args = call.arguments
+    try {
+      if (typeof args === 'string') args = JSON.parse(args)
+    } catch { return state }
+    if (call.name === 'read' && typeof args?.file_path === 'string' && (args.offset ?? 1) === 1) {
+      if (args.limit && !data.message.content?.some(block => block.text?.includes('(End of file'))) return state
+      const file = resolve(args.file_path)
+      if (child) state.required.delete(file)
+      else if (file === join(dir, '../architect/SKILL.md')) state.architect = true
+      else {
+        const book = /^([a-z-]+)\.md$/.exec(relative(join(dir, 'playbooks'), file))?.[1]
+        if (book && book !== state.book) {
+          state.book = book
+          state.planned = state.checkpoint = state.throughput = false
+        }
+      }
+    }
+    if (state.book && call.name === 'todo_write' && Array.isArray(args?.todos) && args.todos.length) {
+      if (state.book === 'feature' && args.todos.length >= 4) state.throughput = true
+      state.planned = true
+      if (args.todos.some(item => item.content?.includes(checkpoint))) state.checkpoint = true
+    }
+  }
+  return state
+}
+
+function roleFiles(dir, prompt) {
+  const required = new Set([join(dir, 'worker.md')])
+  const comments = join(dir, '../../agents/comment-sicko.md')
+  if (prompt.includes(comments)) required.add(comments)
+  else {
+    required.add(join(dir, '../../agents/poteto-agent.md'))
+    required.add(join(dir, 'SKILL.md'))
+  }
+  return required
+}
+
+function planIssue(state) {
+  if (!state.book) return '先用 read 完整读取本包选定的 playbooks/*.md。'
+  if (state.noTodo) return
+  if (!state.planned) return '先按已读的操作手册用 todo_write 建立待办。'
+  if (state.book === 'investigation' && !state.checkpoint) return '只读调查待办中须包含 ' + checkpoint
+}
+
+function toolIssue(state, dir, name, args) {
+  if (name === 'subagent') {
+    if (state.required) return '子任务不可再次派发，请向主会话汇报。'
+    const issue = planIssue(state)
+    if (issue) return issue
+    if (state.book === 'feature') {
+      if (!state.architect) return '派发实现前先用 read 读取 ' + join(dir, '../architect/SKILL.md')
+      if (!state.noTodo && !state.throughput) return '按 feature 手册将吞吐量检查点拆成四项待办。'
+    }
+    const prompt = args.prompt ?? ''
+    if (prompt.split('\n')[0] !== firstLine(dir)) return '请在新上下文派发，首行原样写 ' + firstLine(dir)
+    for (const file of roleFiles(dir, prompt)) {
+      if (!prompt.includes(file)) return '子任务提示中缺少绝对路径 ' + file
+    }
+  }
+  if (state.required?.size) {
+    if (name === 'read' && args.file_path && state.required.has(resolve(args.file_path))) return
+    if (!['send_message', 'todo_write'].includes(name)) return missingReads(state)
+  }
+  if (name === 'bash' && unsafeShell(args.command ?? '', state.scratch)) {
+    return '临时验证请用标准输入或内存。仅可用文件工具在本次专属目录创建临时文件，禁止批量清理。'
+  }
+}
+
+function missingReads(state) {
+  return '请先用 read 完整读取 ' + [...state.required].join('、')
+}
+
+// 识别常见误写，不解释任意 shell 代码。命令权限和隔离仍由 dsh 负责。
+function unsafeShell(command, scratch) {
+  if (/\bmktemp\b/.test(command)) return true
+  // 保留文件描述符、进程替换和标准流。忽略 JS 箭头及比较运算符。
+  for (const [, dest] of command.matchAll(/(?<![=>])>>?\s*([^\s;|&()<>]+)/g)) {
+    if (/^(?:=|\/dev\/(?:null|stdout|stderr)$)/.test(dest)) continue
+    if (/^(?:["']?(?:[./~$]|[\w-]+\.[\w-]))/.test(dest)) return true
+  }
+  for (const [, op, args] of command.matchAll(/\b(mkdir|touch|tee|cp|mv|rm|rmdir)\s+([^\n;&|]+)/g)) {
+    for (const token of args.split(/\s+/)) {
+      const path = token.replace(/^["']|["']$/g, '').replace(/^\.\//, '')
+      if (/^(?:\/(?:var\/)?tmp\/|\.\.\/|~\/|\$\{?TMPDIR)/.test(path)) return true
+      if (path !== '.scratch' && !path.startsWith('.scratch/')) continue
+      if (!scratch || /(?:^|\/)\.\.(?:\/|$)|[*?]/.test(path)) return true
+      if (op === 'rmdir' && path === scratch) continue
+      if (!path.startsWith(scratch + '/')) return true
+    }
+  }
+  return false
+}
+
+// 对不存在的新文件检查各层父目录，悬空链接也不能放行。
+function inside(cwd, path) {
+  const rel = relative(cwd, resolve(cwd, path))
+  if (!rel || isAbsolute(rel) || rel.split(sep)[0] === '..') return
+  let current = cwd
+  for (const part of rel.split(sep)) {
+    current = join(current, part)
+    const stat = lstatSync(current, { throwIfNoEntry: false })
+    if (!stat) break
+    if (stat.isSymbolicLink()) return
+  }
+  return rel.split(sep).join('/')
+}
+
+function checkWrite(state, cwd, path) {
+  const file = cwd && inside(cwd, path)
+  if (!file) throw new Error('Poteto 仅允许写入当前工作区内的普通路径，禁止经符号链接写入。')
+  if (file === '.scratch' || file.startsWith('.scratch/')) {
+    if (state.scratch && file.startsWith(state.scratch + '/')) return
+    throw new Error('禁止修改其他临时文件。请用内存验证或主会话本次专属目录。')
+  }
+  if (state.required) {
+    if (state.required.size) throw new Error(missingReads(state))
+    return
+  }
+  const issue = planIssue(state)
+  if (issue) throw new Error(issue)
+  if (routes.has(state.book)) throw new Error('请用 subagent 委派修改，主会话负责复核。')
+  if (state.book === 'investigation') throw new Error('当前为只读调查，不能修改项目。')
+}
+
+export function registerWorkflow(ctx, dir) {
+  // 从 dsh 已接受的会话事件恢复状态。每个事件只处理一次，恢复会话时重放。
+  const sessions = new WeakMap()
+  function current(session) {
+    if (!session?.eventAt) return
+    let cursor = sessions.get(session)
+    if (!cursor || cursor.index > session.seq) {
+      cursor = { index: 0 }
+      sessions.set(session, cursor)
+    }
+    while (cursor.index < session.seq) {
+      const event = session.eventAt(cursor.index++)
+      if (event) cursor.state = update(cursor.state, event, dir, session.header.delegationDepth > 0)
+    }
+    return cursor.state
+  }
+  ctx.on('tools/pre-execute', (exec, next) => {
+    const state = current(exec.agent?.session)
+    if (!state) return next()
+    if (exec.toolStep?.declarations) state.noTodo = !exec.toolStep.declarations.some(tool => tool.name === 'todo_write')
+    const reason = toolIssue(state, dir, exec.name, exec.arguments)
+    return reason ? { kind: 'deny', reason } : next()
+  }, { prepend: true })
+  for (const action of ['write', 'edit', 'delete']) {
+    ctx.on('fs/' + action + '-intent', (target, actor, next) => {
+      const session = actor?.agent?.session
+      const state = current(session)
+      if (state) {
+        if (actor.host !== undefined) throw new Error('Poteto 不向远程主机写入本地任务文件。')
+        checkWrite(state, session.header.cwd, target.displayPath)
+      }
+      return next()
+    }, { prepend: true })
+  }
+  ctx.on('agent/turn-stopping', ({ agent, signal }) => {
+    const state = current(agent.session)
+    const cwd = agent.session?.header.cwd
+    if (!state || signal?.aborted || !cwd || !state.scratch) return
+    const path = join(cwd, state.scratch)
+    let issue
+    if (!inside(cwd, path)) issue = '临时路径含符号链接，停止清理并报告，禁止跟随链接。'
+    else if (lstatSync(path, { throwIfNoEntry: false })) {
+      issue = '检查 ' + state.scratch + ' 的残留，仅清理本次生成的文件并验证。无法安全清理时报告残留。'
+    } else if (state.book) issue = planIssue(state)
+    if (!issue || state.reminded) return
+    state.reminded = true
+    agent.steer({ id: randomUUID(), role: 'user', source: { kind: 'pstack-workflow', form: 'notice' },
+      content: [{ type: 'text', text: 'Poteto 收尾核对。' + issue + ' 遵守用户原有权限和暂停要求。' }] })
+  })
+}

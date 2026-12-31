@@ -13,7 +13,7 @@ const header = text => parse(text.split('---')[1])
 test('Cordis 挂载的命令、描述和权限与主技能一一对应', async () => {
   assert.deepEqual(inject, ['skills'])
   let provider
-  apply({ skills: { registerProvider: create => { provider = create() } } })
+  apply({ on() {}, skills: { registerProvider: create => { provider = create() } } })
   const rows = await provider.list()
   const dirs = (await readdir(join(root, '../skills'), { withFileTypes: true }))
     .filter(item => item.isDirectory()).map(item => item.name).sort()
