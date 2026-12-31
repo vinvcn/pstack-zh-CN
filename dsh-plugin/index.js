@@ -1,3 +1,4 @@
+import { resourceGuide } from './resources.mjs'
 import { registerWorkflow, workflowNote } from './workflow.mjs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -27,7 +28,9 @@ export function createProvider() {
       if (!entry) return
       const { locator, rank, ...metadata } = entry
       const raw = await readFile(entry.path, 'utf8')
-      const note = entry.name === 'zh-pstack-poteto-mode' ? workflowNote(locator) : ''
+      const mode = entry.name === 'zh-pstack-poteto-mode'
+      const note = (mode ? workflowNote(locator) : '') +
+        (mode || entry.name === 'zh-pstack-poteto-help' ? resourceGuide(locator) : '')
       const content = note + raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
       return { ...metadata, content, resourceBase: { kind: 'directory', path: locator } }
     },

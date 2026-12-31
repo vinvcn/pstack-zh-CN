@@ -1,3 +1,5 @@
+import { registerRecovery } from './recovery.mjs'
+import { resourceHint } from './resources.mjs'
 import { randomUUID } from 'node:crypto'
 import { lstatSync, readdirSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -26,16 +28,20 @@ function update(state, event, dir, child) {
     const { kind, name } = data.source
     const text = () => data.content.map(block => block.text ?? '').join('\n')
     if (!child && kind === 'skill-invocation') {
-      if (name !== 'zh-pstack-poteto-mode') return
+      if (!name?.startsWith('zh-pstack-')) return
+      if (name !== 'zh-pstack-poteto-mode') return { standalone: true, help: name === 'zh-pstack-poteto-help' }
       const scratch = text().match(/\.scratch\/poteto-[a-f0-9-]{36}/)?.[0]
       return { scratch, pending: new Map() }
     }
     if (child && !state && kind === 'agent-message' && text().split('\n').includes(firstLine(dir))) {
       return { required: roleFiles(dir, text()), pending: new Map() }
     }
-    if (state && kind === 'user') state.reminded = false
+    if (state && kind === 'user') {
+      if (state.standalone) return
+      state.reminded = false
+    }
   }
-  if (!state) return
+  if (!state || state.standalone) return state
   if (type === 'assistant/message' && state.book === 'investigation' &&
       data.message.content.some(block => block.type === 'text' && block.text.includes(checkpoint))) {
     state.checkpoint = true
@@ -204,9 +210,18 @@ export function registerWorkflow(ctx, dir) {
     }
     return cursor.state
   }
+  registerRecovery(ctx, current)
   ctx.on('tools/pre-execute', (exec, next) => {
     const state = current(exec.agent?.session)
     if (!state) return next()
+    if (state.help && !['read', 'glob', 'grep', 'todo_write'].includes(exec.name)) {
+      return { kind: 'deny', reason: '中文帮助仅查询说明。给出可复制的命令和执行影响，等待用户另行调用。' }
+    }
+    if (exec.name === 'read') {
+      const reason = resourceHint(dir, exec.arguments?.file_path)
+      if (reason) return { kind: 'deny', reason }
+    }
+    if (state.standalone) return next()
     if (exec.toolStep?.declarations) state.noTodo = !exec.toolStep.declarations.some(tool => tool.name === 'todo_write')
     const reason = toolIssue(state, dir, exec.name, exec.arguments, exec.agent.session.header.cwd)
     return reason ? { kind: 'deny', reason } : next()
@@ -215,7 +230,8 @@ export function registerWorkflow(ctx, dir) {
     ctx.on('fs/' + action + '-intent', (target, actor, next) => {
       const session = actor?.agent?.session
       const state = current(session)
-      if (state) {
+      if (state?.help) throw new Error('帮助会话不修改文件。')
+      if (state && !state.standalone) {
         if (actor.host !== undefined) throw new Error('Poteto 不向远程主机写入本地任务文件。')
         checkWrite(state, session.header.cwd, target.displayPath)
       }

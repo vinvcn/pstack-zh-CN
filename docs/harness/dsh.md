@@ -15,6 +15,12 @@
 - `poteto-agent` 和 `comment-sicko` 是包内的角色说明。只有当前会话提供子智能体工具时，才能把相应的 `../../agents/poteto-agent.md` 或 `../../agents/comment-sicko.md` 交给新启动的子智能体。每个子智能体使用全新的上下文窗口，并遵守工具权限。没有独立评审条件时，明确标出未完成的评审。
 - 碰到链接指向上游指南时，优先读本地 `../../docs/guide/` 中的同名文件。不要把 GitHub 上的英文内容写回安装目录。
 
+## 常用依赖与中断恢复
+
+- 只读代码审查和项目接手使用 `skills/poteto-mode/playbooks/investigation.md`。设计动机、表达润色和先写失败测试分别读取 `skills/why/SKILL.md`、`skills/unslop/SKILL.md`、`skills/tdd/SKILL.md`。原则位于 `skills/principle-<name>/SKILL.md`。路径从本包的 `dist/` 开始。切换任务阶段时重新核对操作手册。
+- 用 `/zh-pstack-poteto-help` 查询命令。只说明用法。用户另行执行 `/zh-pstack-tdd` 时可以修改测试和生产代码。命令、示例和链接文字使用同一名称。
+- 模型达到单次输出上限时，插件会要求按小步骤补试，每一步最多一次，每轮最多两次。保留已有工具结果，先核对待办、工作树与已完成的操作。不要重新执行已经成功的写入。若仍以 `max-tokens` 结束，报告中断，在原会话缩小范围后再继续。
+
 ## 平台差异
 
 - `Task`、`AskQuestion`、待办清单及文件工具按当前会话实际提供的工具和参数使用。没有结构化提问工具时，在对话里列出选项。没有待办工具时，用简短清单记录进度。

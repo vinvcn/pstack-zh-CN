@@ -32,6 +32,10 @@ for (const relative of readdirSync(dist, { recursive: true })) {
   writeFileSync(file, text)
 }
 
+const books = readdirSync(join(dist, 'skills/poteto-mode/playbooks'))
+  .filter(file => file.endsWith('.md')).map(file => file.slice(0, -3)).sort()
+writeFileSync(join(dist, 'playbooks.json'), JSON.stringify(books, null, 2) + '\n')
+
 for (const directory of directories) {
   const file = join(dist, 'skills', directory, 'SKILL.md')
   const text = readFileSync(file, 'utf8')
@@ -45,7 +49,17 @@ for (const directory of directories) {
   const header = match[0].replace(/^name: .+$/m, 'name: ' + name)
   if (header === match[0]) throw new Error(file + ' 命令名改写失败')
   const note = '\n> 当前环境是 DeepSeek Harness（dsh）。先阅读 [dsh 适配说明](../../docs/harness/dsh.md)，再按当前环境支持的能力执行本技能。\n'
-  writeFileSync(file, header + note + text.slice(match[0].length))
+  let body = text.slice(match[0].length)
+  if (directory === 'poteto-help') {
+    const selection = body.match(/^## 选择技能$[\s\S]*?(?=^以下内容不属于 pstack。)/m)
+    if (!selection) throw new Error('poteto-help 缺少技能选择表')
+    const help = readFileSync(join(import.meta.dirname, 'help.md'), 'utf8')
+      .replaceAll('](../skills/', '](../')
+      .replaceAll('](../docs/', '](../../docs/')
+      .replaceAll('](./README.md)', '](../../../README.md)')
+    body = '\n' + help + '\n' + selection[0]
+  }
+  writeFileSync(file, header + note + body)
   catalog.push({
     directory, name, description: data.description,
     invocation: {

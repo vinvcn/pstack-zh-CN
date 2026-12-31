@@ -12,12 +12,12 @@
   "main": "index.js",
   "exports": { ".": "./index.js", "./package.json": "./package.json" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
-  "files": ["index.js", "workflow.mjs", "cordis.patch.yml", "modes", "dist", "LICENSE", "README.md"],
+  "files": ["index.js", "workflow.mjs", "recovery.mjs", "resources.mjs", "cordis.patch.yml", "modes", "dist", "LICENSE", "README.md"],
   "engines": { "node": ">=22.19.0" },
   "devDependencies": { "yaml": "^2.9.1" },
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run build && node --test plugin.test.mjs workflow.test.mjs",
+    "test": "npm run build && node --test plugin.test.mjs workflow.test.mjs p1.test.mjs",
     "prepack": "npm test"
   }
 }
