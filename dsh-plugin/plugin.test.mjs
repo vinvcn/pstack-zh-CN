@@ -11,9 +11,6 @@ const read = path => readFile(join(root, path), 'utf8')
 const header = text => parse(text.split('---')[1])
 
 test('Cordis 挂载的命令、描述和权限与主技能一一对应', async () => {
-  const patch = parse(await read('cordis.patch.yml'))
-  const pkg = JSON.parse(await read('package.json'))
-  assert.deepEqual(patch[0].insert, [{ id: name, name: pkg.name }])
   assert.deepEqual(inject, ['skills'])
   let provider
   apply({ skills: { registerProvider: create => { provider = create() } } })
@@ -39,6 +36,18 @@ test('Cordis 挂载的命令、描述和权限与主技能一一对应', async (
     await access(join(row.locator, '../../docs/harness/dsh.md'))
   }
   assert.equal(await provider.get({ name: 'zh-tdd' }), undefined)
+})
+
+test('启动配置只停用另一套插件，默认安装不改变 Matt', async () => {
+  const pkg = JSON.parse(await read('package.json'))
+  assert.ok(pkg.files.includes('modes'))
+  const matt = 'mattpocock-skills-zh'
+  for (const [choice, disabled] of [['matt', name], ['poteto', matt]]) {
+    const mode = parse(await read(`modes/${choice}.yml`))
+    assert.deepEqual(mode, [{ id: disabled, disabled: true }])
+  }
+  const base = parse(await read('cordis.patch.yml'))
+  assert.deepEqual(base, [{ insert: [{ id: name, name: pkg.name }] }])
 })
 
 test('改写独立命令，保留路径、URL、扩展名、外部命令和已有前缀', () => {

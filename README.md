@@ -30,7 +30,14 @@ version=$(node -p "require('./dsh-plugin/package.json').version")
 dsh plugin --profile web add "$PWD/dsh-plugin/vinvcn-dsh-pstack-zh-${version}.tgz"
 ```
 
-启动 `dsh web`，输入 `/zh-pstack-poteto-help`。这个包使用独立前缀，能与 Matt 中文版共存。安装检查和平台限制见 [dsh 插件说明](./dsh-plugin/README.md)与[适配说明](./docs/harness/dsh.md)。
+只安装 pstack 时，启动 `dsh web`，输入 `/zh-pstack-poteto-help`。如果同一配置还装了 Matt 中文版，建议**每次启动只选一套**。想由自己拆解需求、选择下一步，用 Matt。想把目标和验收条件交给操作手册来推进，用 Poteto（pstack）。
+
+| 本次选择 | 从本仓库根目录启动 | 新建会话后从这里开始 |
+| --- | --- | --- |
+| Matt | `dsh web --patch "$PWD/dsh-plugin/modes/matt.yml"` | `/zh-ask-matt` |
+| Poteto | `dsh web --patch "$PWD/dsh-plugin/modes/poteto.yml"` | `/zh-pstack-poteto-help` |
+
+两条命令选一条。切换时先退出当前进程，再用另一条启动并新建会话。直接运行 `dsh web` 会按原配置加载插件。详见[选择和切换工作流](./dsh-plugin/README.md#选择和切换工作流)与[适配说明](./docs/harness/dsh.md)。
 
 <details>
 <summary><strong>Claude Code 与其他支持 Agent Skills 的工具</strong></summary>

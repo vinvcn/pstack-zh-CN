@@ -1,6 +1,6 @@
 # pstack 中文版 dsh 插件
 
-将 pstack 的 60 个技能注册到 DeepSeek Harness（dsh）。用 `/zh-pstack-poteto-mode` 开始任务，用 `/zh-pstack-poteto-help` 选择技能。比如 `/zh-pstack-tdd` 和 Matt 中文版的 `/zh-tdd` 可以同时存在。
+将 Poteto 的 pstack 工程技能集注册到 DeepSeek Harness（dsh），共 60 个技能。用 `/zh-pstack-poteto-mode` 开始任务，用 `/zh-pstack-poteto-help` 选择技能。已有 [Matt 中文版](https://github.com/vinvcn/mattpocock-skills-zh-CN)时，可以保留两套安装，[启动时选择一套](#选择和切换工作流)。
 
 ## 30 秒安装
 
@@ -12,16 +12,65 @@ npm ci
 npm pack
 dsh plugin --profile web add "$PWD/vinvcn-dsh-pstack-zh-$(node -p "require('./package.json').version").tgz"
 dsh --profile web --dump-config | grep 'id: pstack-zh'
-dsh web
 ```
 
-在新会话里输入以下命令。
+只装了 pstack 时，运行 `dsh web`。两套都装了，先按下一节选择工作流。选择 Poteto 后，新建会话并试试下面的问题。
 
 ```text
 /zh-pstack-how 这个项目从哪里读取用户设置？
 ```
 
 要从 web 配置移除插件，请运行 `dsh plugin --profile web remove @vinvcn/dsh-pstack-zh`。
+
+## 选择和切换工作流
+
+**先选你希望怎样推进这次任务。** 两套插件都能做工程任务。以下是一个选择起点。
+
+| 目的 | Matt | Poteto（pstack） |
+| --- | --- | --- |
+| 推进一项改动 | 用 `/zh-ask-matt` 选择下一步，自己决定何时写规格、拆分任务或开始实现 | 用 `/zh-pstack-poteto-mode` 给出目标和验收条件，让它选择操作手册、组织调查并验证结果 |
+| 学习 | `/zh-teach` 围绕学习目标逐步安排课程并记录进度 | `/zh-pstack-teach` 结合代码和历史，讲清这项实现怎么工作、为何这样设计 |
+| 先写失败测试 | `/zh-tdd` 先和你确定要测试的公开接口，再逐步实现行为 | `/zh-pstack-tdd` 针对有明确测试路径的缺陷，先写最小回归测试，再修复和复验 |
+
+例如，学习如何为结算系统设计测试，可以用 Matt。要追溯线上订单为什么多收了运费，并拿到修复前后的证据，可以用 Poteto。
+
+### 同时安装，按次启用
+
+只需要一套时，直接安装所选插件即可。以下命令适用于**同一个 dsh 配置已经安装并启用两套插件**的情况。前缀区分同名命令，但直接启动时两套插件都能向模型提供技能。通过 dsh 的 `--patch` 选一套，另一套在该进程中不注册技能，既不出现在命令菜单里，也不会被模型自动调用。
+
+在上面的 `dsh-plugin` 目录中运行下一行，保存配置目录的绝对路径。之后可以切回要处理的项目，在同一终端启动。
+
+```sh
+modes="$PWD/modes"
+```
+
+**选 Matt**，新建会话后输入 `/zh-ask-matt`。
+
+```sh
+dsh web --patch "$modes/matt.yml"
+```
+
+**选 Poteto**，新建会话后输入 `/zh-pstack-poteto-help`。
+
+```sh
+dsh web --patch "$modes/poteto.yml"
+```
+
+在命令菜单中搜索 `tdd`。选 Matt 时两者中应只显示 `/zh-tdd`，选 Poteto 时应只显示 `/zh-pstack-tdd`。`teach` 同理。选错模式时先切换，直接输入未加载的命令可能会被当成普通文本。
+
+### 切换与交接
+
+1. 记下目标、已确认的决策、改动文件、验证结果和待办事项。
+2. 停止当前 dsh 进程，用另一个配置启动，**新建会话**。只交接上述事实，别把另一套技能的指令带进来。
+3. 用所选插件的入口继续。退出后直接运行 `dsh web`，会恢复原有加载方式，无需卸载或修改用户配置。
+
+启动选择只影响该进程中的两个插件。原来的会话历史、项目文件和项目指令仍然共享。另行放在项目或用户技能目录里的副本不受这些配置控制。不要同时传入两个补丁，否则两套都会停用。
+
+命令行使用相同的补丁。先确认 `headless` 配置也安装了两套插件。切换时省略 `--session-id`，避免恢复另一套工作流的上下文。
+
+```sh
+dsh headless --patch "$modes/poteto.yml" '/zh-pstack-how 运费从哪里读取？'
+```
 
 ## 关于这个包
 
